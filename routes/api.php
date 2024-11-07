@@ -28,6 +28,7 @@ Route::group(
     }
 );
 
+
 Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
 
 
