@@ -52,7 +52,7 @@ class ClientController extends Controller
 
             $userrol = UserRol::create([
                 'fk_Usuario' => $user->id,
-                'fk_Rol' => 1,
+                'fk_Rol' => 2,
             ]);
 
             return response()->json(['user' => $user, 'message' => 'Usuario registrado con éxito'], 201);
@@ -106,7 +106,7 @@ class ClientController extends Controller
         if ($user->estado !== 1) {
             return response()->json(['message' => 'Access denied: User is inactive'], 403);
         }
-        $userRole = UserRol::where('fk_Usuario', $user->id)->where('fk_Rol', 1)->where('estado', 1)->first();
+        $userRole = UserRol::where('fk_Usuario', $user->id)->where('fk_Rol', 2)->where('estado', 1)->first();
 
         if (!$userRole) {
             return response()->json(['message' => 'Access denied: User does not have the "cliente" role'], 403);

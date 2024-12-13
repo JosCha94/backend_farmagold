@@ -2,17 +2,77 @@
 
 namespace App\Http\Controllers;
 use App\Models\Producto;
+use App\Models\ProductoCategoria;
+
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function productsxcategory($categoria = null)
     {
-        //
+        if ($categoria) {
+            try {
+                // Obtener todos los usuarios
+                $productos = DB::select("
+            SELECT productos.*
+            FROM productos
+            INNER JOIN categoria_producto ON productos.id = categoria_producto.fk_producto
+            INNER JOIN categorias ON categorias.id = categoria_producto.fk_categoria
+            WHERE categorias.nombre = ?
+        ", [$categoria]);
+                // Retornar en formato JSON
+                return response()->json([
+                    'success' => true,
+                    'data' => $productos,
+                ], 200);
+            } catch (\Exception $e) {
+                // Manejo de errores
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener los usuarios: ' . $e->getMessage(),
+                ], 500);
+            }
+        } else {
+
+        }
+    }
+
+    public function lotesxproduct($producto = null)
+    {
+        if ($producto) {
+            try {
+                // Obtener los lotes para el producto específico
+                $lotes = DB::select("
+                    SELECT lotes.id, lotes.stock, lotes.precio, lotes.url_imagen, productos_entradas.vencimiento, productos_entradas.marca
+                    FROM lotes
+                    LEFT JOIN productos_entradas ON lotes.fk_Producto_Entrada = productos_entradas.id
+                    WHERE lotes.fk_producto = ?
+                ", [$producto]);
+
+                // Retornar en formato JSON
+                return response()->json([
+                    'success' => true,
+                    'data' => $lotes,
+                ], 200);
+            } catch (\Exception $e) {
+                // Manejo de errores
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener los lotes: ' . $e->getMessage(),
+                ], 500);
+            }
+        } else {
+            // Si no se proporciona un producto, se podría retornar un error
+            return response()->json([
+                'success' => false,
+                'message' => 'Producto no proporcionado.',
+            ], 400);
+        }
     }
 
     /**

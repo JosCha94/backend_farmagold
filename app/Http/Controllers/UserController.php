@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Exceptions\JWTException;
 
+// php artisan make:controller NombreDelControlador --resource
+
 class UserController extends Controller
 {
     /**

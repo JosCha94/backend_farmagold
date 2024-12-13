@@ -106,14 +106,51 @@ class EntradaController extends Controller
 //     END;
 // START TRANSACTION;
 
-// INSERT INTO productos_entradas(fk_Entrada, fk_Producto, cantidad, precio_compra, lote, marca, vencimiento) VALUES (d_entrada, d_producto, d_cantidad, d_precio, d_lote, d_marca, d_vencimiento);
+// INSERT INTO productos_entradas(fk_Entrada, fk_Producto, cantidad, precio_unitario, subtotal, lote, marca, vencimiento, created_at) VALUES (d_entrada, d_producto, d_cantidad, d_precio,d_cantidad*d_precio, d_lote, d_marca, d_vencimiento,NOW());
 
 // SET last_inserted_id = LAST_INSERT_ID();
 
-// INSERT INTO lote_producto(fk_Producto, fk_Producto_Entrada, stock) VALUES (d_producto,last_inserted_id, d_cantidad);
+// INSERT INTO lote_producto(fk_Producto, fk_Producto_Entrada, stock, created_at) VALUES (d_producto,last_inserted_id, d_cantidad, NOW());
 // SELECT 'OK' AS mensaje;
 //     COMMIT;
 
 
 // END//
 // DELIMITER ;
+
+
+// CALL sp_registro_entrada_producto(1, 1, 11, 123.45, 'Lote123', 'MarcaX','2024-11-02');
+
+// --------------------------------------------------------------------------
+
+
+// DELIMITER //
+// CREATE PROCEDURE sp_registro_compra_producto(IN d_lote_producto INT, d_pedido INT, d_cantidad INT, d_precio DECIMAL(16,2))
+// BEGIN
+// DECLARE error_message VARCHAR(255);
+//     DECLARE error_sqlstate VARCHAR(5);
+//     DECLARE error_number INT;
+
+//     DECLARE exit HANDLER FOR SQLEXCEPTION
+//     BEGIN
+//         GET DIAGNOSTICS CONDITION 1
+//             error_message = MESSAGE_TEXT,
+//             error_sqlstate = RETURNED_SQLSTATE,
+//             error_number = MYSQL_ERRNO;
+
+//         ROLLBACK;
+//         SELECT CONCAT('Error: ', error_number, ' SQLSTATE: ', error_sqlstate, ' - ', error_message) AS mensaje;
+//     END;
+// START TRANSACTION;
+
+// INSERT INTO detalle_pedidos(fk_Lote_Producto, fk_Pedido, cantidad, precio_unitario, subtotal, created_at) VALUES (d_lote_producto, d_pedido, d_cantidad, d_precio, d_cantidad*d_precio,NOW());
+
+// UPDATE lote_producto SET stock=stock - d_cantidad, updated_at=NOW() WHERE id = d_lote_producto;
+//     COMMIT;
+
+
+// END//
+// DELIMITER ;
+
+
+// CALL sp_registro_compra_producto(1, 25, 11, 13.45);

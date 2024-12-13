@@ -1,13 +1,11 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UsuariosController;
-use App\Http\Controllers\Login\LoginController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\ProductoEntradaController;
+use App\Http\Controllers\CategoriaController;
 
 Route::post('/register_client', [ClientController::class, 'store']);
 Route::post('/login_client', [ClientController::class, 'login']);
@@ -27,6 +25,11 @@ Route::group(
 
     }
 );
+
+Route::get('/categorias', [CategoriaController::class, 'index']);
+Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
+Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
+
 
 
 Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
