@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 use App\Models\User;
+use App\Models\UserRol;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Exceptions\JWTException;
+use Illuminate\Support\Facades\DB;
 
 // php artisan make:controller NombreDelControlador --resource
 
@@ -32,7 +34,41 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            // Validar los datos de entrada
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users',
+                'password' => 'required|string|min:8',
+                'rol' => 'required|integer',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
+                $request->name,
+                $request->email,
+                bcrypt($request->password), // Encriptar contraseña
+                $request->rol,
+                $request->nombre_comercial,
+                $request->ruc,
+                $request->razon_social,
+                $request->direccion,
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+
+                'message' => $message
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -105,6 +141,110 @@ class UserController extends Controller
 
         } catch (JWTException $exception) {
             return response()->json(['message' => 'Error de autenticación'], 500);
+        }
+    }
+
+    public function loginUser(Request $request)
+    {
+        try {
+            // Validar los datos de entrada
+            $credentials = $request->only(['email', 'password']);
+
+            if (empty($credentials['email']) || empty($credentials['password'])) {
+                return response()->json(['message' => 'Email and password are required'], 400);
+            }
+
+            $email = $credentials['email'];
+            $password = $credentials['password'];
+            $rol_id = 1; // ID del rol "cliente"
+
+            // Llamar al procedimiento almacenado para obtener el usuario
+            $user = DB::select('CALL SP_GetUserAutorizado(?, ?)', [$email, $rol_id]);
+
+            // Verificar si se encontró un usuario
+            if (empty($user)) {
+                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+            }
+
+            $user = $user[0]; // Tomar el primer (y único) resultado del SP
+
+            // Comparar la contraseña proporcionada con el hash almacenado
+            if (!Hash::check($password, $user->password)) {
+                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+            }
+
+            // Generar el token JWT
+            if (!$token = auth('api')->login(User::find($user->id))) {
+                return response()->json(['message' => 'Unable to generate token'], 500);
+            }
+            // $token = JWTAuth::fromUser($user);
+
+            return response()->json([
+                'message' => 'Login successful',
+                'token' => $token,
+                'user' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            // Manejo de errores y excepciones
+            return response()->json([
+                'message' => 'An error occurred during login',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function loginClient(Request $request)
+    {
+        try {
+            // Validar los datos de entrada
+            $credentials = $request->only(['email', 'password']);
+
+            if (empty($credentials['email']) || empty($credentials['password'])) {
+                return response()->json(['message' => 'Email and password are required'], 400);
+            }
+
+            $email = $credentials['email'];
+            $password = $credentials['password'];
+            $rol_id = 2; // ID del rol "cliente"
+
+            // Llamar al procedimiento almacenado para obtener el usuario
+            $user = DB::select('CALL SP_GetUserAutorizado(?, ?)', [$email, $rol_id]);
+
+            // Verificar si se encontró un usuario
+            if (empty($user)) {
+                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+            }
+
+            $user = $user[0]; // Tomar el primer (y único) resultado del SP
+
+            // Comparar la contraseña proporcionada con el hash almacenado
+            if (!Hash::check($password, $user->password)) {
+                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+            }
+
+            // Generar el token JWT
+            if (!$token = auth('api')->login(User::find($user->id))) {
+                return response()->json(['message' => 'Unable to generate token'], 500);
+            }
+            // $token = JWTAuth::fromUser($user);
+
+            return response()->json([
+                'message' => 'Login successful',
+                'token' => $token,
+                'user' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            // Manejo de errores y excepciones
+            return response()->json([
+                'message' => 'An error occurred during login',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 

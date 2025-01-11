@@ -1,19 +1,21 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Categoria;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CategoriaController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
     public function index()
     {
         try {
-            // Obtener todos los usuarios
-            $categories = Categoria::all();
+            // Obtener todos los registros de la tabla 'categorias' usando SQL puro
+            $categories = DB::select('SELECT * FROM categorias');
 
             // Retornar en formato JSON
             return response()->json([
@@ -24,7 +26,7 @@ class CategoriaController extends Controller
             // Manejo de errores
             return response()->json([
                 'success' => false,
-                'message' => 'Error al obtener los usuarios: ' . $e->getMessage(),
+                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -42,7 +44,41 @@ class CategoriaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make($request->all(), [
+            'categoria' => 'required|string|max:45',
+        ]);
+
+        // Si la validación falla, devolver errores
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+
+            // Obtener el valor de la categoría
+            $categoria = $request->input('categoria');
+
+            // Usar SQL puro para insertar en la base de datos
+            DB::insert('INSERT INTO categorias (nombre) VALUES (?)', [$categoria]);
+
+            // Retornar una respuesta exitosa
+            return response()->json([
+                'success' => true,
+                'message' => 'Categoría creada exitosamente',
+            ], 201); // 201 significa "Creado"
+
+        } catch (\Exception $e) {
+            // Manejo de errores
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear la categoría: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

@@ -8,5 +8,5 @@ class Producto extends Model
 {
     protected $table = 'productos';
 
-    protected $fillable = ['fk_Presentacion', 'nombre', 'estado', 'descripcion'];
+    protected $fillable = ['nombre', 'estado'];
 }

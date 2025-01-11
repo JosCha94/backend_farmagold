@@ -41,17 +41,14 @@ class ProductoController extends Controller
 
         }
     }
-
+    // SELECT lotes.id FROM lotes INNER JOIN productos ON lotes.fk_Producto = productos.id INNER JOIN inventarios ON inventarios.fk_Lotes = lotes.id WHERE productos.id = 1;
     public function lotesxproduct($producto = null)
     {
         if ($producto) {
             try {
                 // Obtener los lotes para el producto específico
                 $lotes = DB::select("
-                    SELECT lotes.id, lotes.stock, lotes.precio, lotes.url_imagen, productos_entradas.vencimiento, productos_entradas.marca
-                    FROM lotes
-                    LEFT JOIN productos_entradas ON lotes.fk_Producto_Entrada = productos_entradas.id
-                    WHERE lotes.fk_producto = ?
+                    SELECT lotes.id FROM lotes INNER JOIN productos ON lotes.fk_Producto = productos.id INNER JOIN inventarios ON inventarios.fk_Lotes = lotes.id WHERE productos.id  = ?
                 ", [$producto]);
 
                 // Retornar en formato JSON
@@ -88,31 +85,62 @@ class ProductoController extends Controller
      */
     public function store(Request $request)
     {
-        // Validar los datos de entrada
-        $validator = Validator::make($request->all(), [
-            'nombre' => 'required|string|max:45',
-            'fk_presentacion' => 'required|integer',
-            'descripcion' => 'nullable|string|max:255|unique:usuarios',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         try {
-            // Intentar crear el nuevo producto en la tabla
-            $producto = Producto::create([
-                'nombre' => $request->nombre,
-                'fk_Presentacion' => $request->fk_presentacion,
-                'descripcion' => $request->descripcion,
+            // // Obtener el dato validado
+            // $nombre = $request->input('nombre');
+            // $descripcion = $request->input('descripcion');
+            // $categoria = $request->input('categoria');
+
+            // // Insertar en la base de datos usando SQL puro
+            // DB::insert('INSERT INTO productos (nombre) VALUES (?)', [$nombre]);
+
+            // // Retornar una respuesta exitosa
+            // return response()->json([
+            //     'success' => true,
+            //     'message' => 'Producto registrado con éxito',
+            // ], 201); // Código HTTP 201: Creado
+
+            // Validar los datos de entrada usando Validator
+            $validator = Validator::make($request->all(), [
+                'nombre' => 'required|string|max:45|unique:productos',
+                'descripcion' => 'required|string|max:255',
+                'categoria' => 'required|integer',
             ]);
 
-            return response()->json(['producto' => $producto, 'message' => 'Producto registrado con éxito'], 201);
+            // Si la validación falla, devolver errores
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_CrearProductoConCategoria(?, ?, ?)', [
+                $request->nombre,
+                $request->descripcion,
+                $request->categoria,
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+
+                'message' => $message
+            ], 201);
+
         } catch (\Exception $e) {
-            // Capturar cualquier excepción y devolver un mensaje de error
-            return response()->json(['error' => 'Ocurrió un error al registrar el producto.', 'details' => $e->getMessage()], 500);
+            // Manejar errores de la base de datos u otros
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al registrar el producto.',
+                'details' => $e->getMessage(),
+            ], 500);
         }
     }
+
 
 
     /**

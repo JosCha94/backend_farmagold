@@ -69,4 +69,9 @@ class User extends Authenticatable implements JWTSubject
             'password' => 'hashed',
         ];
     }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Rol::class, 'usuarios_roles', 'fk_Usuario', 'fk_Rol');
+    }
 }

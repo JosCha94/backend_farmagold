@@ -4,16 +4,26 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\EntradaController;
-use App\Http\Controllers\ProductoEntradaController;
+use App\Http\Controllers\LoteController;
 use App\Http\Controllers\CategoriaController;
 
+
+// ------------- CATEGORIAS ---------------
+Route::get('/listar_categorias', [CategoriaController::class, 'index']);
+Route::post('/crear_categoria', [CategoriaController::class, 'store']);
+
+
+// ------------- USERS ---------------
+Route::post('/register_user', [UserController::class, 'store']);
 Route::post('/register_client', [ClientController::class, 'store']);
-Route::post('/login_client', [ClientController::class, 'login']);
+Route::post('/login_user', [UserController::class, 'loginUser']);
+Route::post('/login_client', [UserController::class, 'loginClient']);
 Route::middleware('auth:api')->post('/logout_user', [UserController::class, 'logout']);
 Route::middleware('auth:api')->patch('update_user', [UserController::class, 'update']);
 Route::middleware('auth:api')->put('delete_user', [UserController::class, 'destroy']);
 
 
+// ------------- PRODUCTOS ---------------
 Route::group(
     [
         'middleware' => 'api',
@@ -21,12 +31,11 @@ Route::group(
     ],
     function () {
         Route::middleware('auth:api')->post('/register', [ProductoController::class, 'store']);
-        Route::middleware('auth:api')->post('/entrada', [ProductoEntradaController::class, 'store']);
+        Route::middleware('auth:api')->post('/lote', [LoteController::class, 'store']);
 
     }
 );
 
-Route::get('/categorias', [CategoriaController::class, 'index']);
 Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
 Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
 

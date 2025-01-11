@@ -38,12 +38,14 @@ class EntradaController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
         try {
-            $entrada = Entrada::create([
-                'fk_Proveedor' => $request->fk_proveedor,
-                'precio_total' => $request->precio_total,
-                'url_doc' => $request->url_doc,
-            ]);
-            return response()->json(['entrada' => $entrada, 'message' => 'Entrada registrado con éxito'], 201);
+            // $entrada = Entrada::create([
+            //     'fk_Proveedor' => $request->fk_proveedor,
+            //     'precio_total' => $request->precio_total,
+            //     'url_doc' => $request->url_doc,
+            // ]);
+            // return response()->json(['entrada' => $entrada, 'message' => 'Entrada registrado con éxito'], 201);
+            $user = auth()->user();
+            return response()->json(['user' => $user, 'message' => 'Nombre actualizado con éxito'], 200);
         } catch (\Exception $e) {
             // Capturar cualquier excepción y devolver un mensaje de error
             return response()->json(['error' => 'Ocurrió un error al registrar la entrada.', 'details' => $e->getMessage()], 500);
