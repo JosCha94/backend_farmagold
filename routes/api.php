@@ -3,7 +3,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProductoController;
-use App\Http\Controllers\EntradaController;
+use App\Http\Controllers\EntradaLoteController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\CategoriaController;
 
@@ -39,9 +39,11 @@ Route::group(
 Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
 Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
 
+Route::post('/registerEntradaLote', [LoteController::class, 'registerEntradaLote']);
+Route::post('/registerCompraLote', [LoteController::class, 'registerCompraLote']);
 
 
-Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
+// Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
 
 
 

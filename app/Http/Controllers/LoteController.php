@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Services\LoteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 class LoteController extends Controller
 {
     /**
@@ -33,29 +34,29 @@ class LoteController extends Controller
     }
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'productos' => 'required|array',
-            'productos.*.d_entrada' => 'required|integer',
-            'productos.*.d_producto' => 'required|integer',
-            'productos.*.d_presentacion' => 'required|integer',
-            'productos.*.d_marca' => 'required|integer',
-            'productos.*.d_cantidad' => 'required|integer',
-            'productos.*.d_precio' => 'required|numeric',
-            'productos.*.d_lote' => 'required|string|max:50',
-            'productos.*.d_vencimiento' => 'required|date',
-            'productos.*.d_descripcion' => 'required|string|max:100',
-        ]);
+        // $validator = Validator::make($request->all(), [
+        //     'productos' => 'required|array',
+        //     'productos.*.d_entrada' => 'required|integer',
+        //     'productos.*.d_producto' => 'required|integer',
+        //     'productos.*.d_presentacion' => 'required|integer',
+        //     'productos.*.d_marca' => 'required|integer',
+        //     'productos.*.d_cantidad' => 'required|integer',
+        //     'productos.*.d_precio' => 'required|numeric',
+        //     'productos.*.d_lote' => 'required|string|max:50',
+        //     'productos.*.d_vencimiento' => 'required|date',
+        //     'productos.*.d_descripcion' => 'required|string|max:100',
+        // ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        // if ($validator->fails()) {
+        //     return response()->json(['errors' => $validator->errors()], 422);
+        // }
 
-        try {
-            $resultados = $this->loteService->registrarLote($request->productos);
-            return response()->json(['message' => 'Productos registrados con éxito', 'resultados' => $resultados], 201);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+        // try {
+        //     $resultados = $this->loteService->registrarLote($request->productos);
+        //     return response()->json(['message' => 'Productos registrados con éxito', 'resultados' => $resultados], 201);
+        // } catch (\Exception $e) {
+        //     return response()->json(['error' => $e->getMessage()], 500);
+        // }
     }
 
     /**
@@ -89,4 +90,88 @@ class LoteController extends Controller
     {
         //
     }
+
+
+    public function registerEntradaLote(Request $request)
+    {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'proveedor' => 'required|integer',
+            'precio' => 'required|numeric',  // Cambié a 'numeric' para permitir decimales
+            'url_doc' => 'required|string|url|max:255',
+            'lotes' => 'required|array',  // Cambié la validación a 'array'
+            'lotes.*.producto' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes.*.presentacion' => 'required|integer',
+            'lotes.*.marcas' => 'required|integer',
+            'lotes.*.cantidad' => 'required|integer',
+            'lotes.*.precio_unitario' => 'required|numeric',
+            'lotes.*.lote' => 'required|string|max:50',
+            'lotes.*.vencimiento' => 'required|date',
+            'lotes.*.descripcion' => 'nullable|string|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        try {
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?)', [
+                $request->proveedor,
+                $request->precio,
+                $request->url_doc,
+                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+                'message' => $message
+            ], 201);
+
+        } catch (\Exception $e) {
+            // Capturar cualquier excepción y devolver un mensaje de error
+            return response()->json(['error' => 'Ocurrió un error al registrar la entrada.', 'details' => $e->getMessage()], 500);
+        }
+    }
+
+
+    public function registerCompraLote(Request $request)
+    {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'cliente' => 'required|integer',
+            'precio' => 'required|numeric',  // Cambié a 'numeric' para permitir decimales
+            'lotes' => 'required|array',  // Cambié la validación a 'array'
+            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes.*.cantidad' => 'required|integer',
+            'lotes.*.precio_unitario' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        try {
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_RegistroCompraLote(?, ?, ?)', [
+                $request->cliente,
+                $request->precio,
+                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+                'message' => $message
+            ], 201);
+
+        } catch (\Exception $e) {
+            // Capturar cualquier excepción y devolver un mensaje de error
+            return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
+        }
+    }
+
 }
