@@ -114,9 +114,12 @@ class LoteController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $userId = auth()->id();
+
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?, ?)', [
+                $userId,
                 $request->proveedor,
                 $request->precio,
                 $request->url_doc,
@@ -141,7 +144,6 @@ class LoteController extends Controller
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
-            'cliente' => 'required|integer',
             'precio' => 'required|numeric',  // Cambié a 'numeric' para permitir decimales
             'lotes' => 'required|array',  // Cambié la validación a 'array'
             'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
@@ -152,11 +154,11 @@ class LoteController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-
+        $userId = auth()->id();
         try {
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_RegistroCompraLote(?, ?, ?)', [
-                $request->cliente,
+                $userId,
                 $request->precio,
                 json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
             ]);

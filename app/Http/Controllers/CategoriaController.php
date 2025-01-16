@@ -45,32 +45,34 @@ class CategoriaController extends Controller
     public function store(Request $request)
     {
 
-        // Validar los datos de entrada usando Validator
-        $validator = Validator::make($request->all(), [
-            'categoria' => 'required|string|max:45',
-        ]);
-
-        // Si la validación falla, devolver errores
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
         try {
 
-            // Obtener el valor de la categoría
-            $categoria = $request->input('categoria');
+            // Validar los datos de entrada usando Validator
+            $validator = Validator::make($request->all(), [
+                'categoria' => 'required|string|max:45',
+            ]);
 
-            // Usar SQL puro para insertar en la base de datos
-            DB::insert('INSERT INTO categorias (nombre) VALUES (?)', [$categoria]);
+            // Si la validación falla, devolver errores
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            $userId = auth()->id();
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_CrearCategoria(?, ?)', [
+                $userId,
+                $request->categoria,
+            ]);
 
-            // Retornar una respuesta exitosa
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
             return response()->json([
-                'success' => true,
-                'message' => 'Categoría creada exitosamente',
-            ], 201); // 201 significa "Creado"
+
+                'message' => $message
+            ], 201);
 
         } catch (\Exception $e) {
             // Manejo de errores

@@ -10,7 +10,7 @@ use App\Http\Controllers\CategoriaController;
 
 // ------------- CATEGORIAS ---------------
 Route::get('/listar_categorias', [CategoriaController::class, 'index']);
-Route::post('/crear_categoria', [CategoriaController::class, 'store']);
+Route::middleware('auth:api')->post('/crear_categoria', [CategoriaController::class, 'store']);
 
 
 // ------------- USERS ---------------
@@ -39,8 +39,8 @@ Route::group(
 Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
 Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
 
-Route::post('/registerEntradaLote', [LoteController::class, 'registerEntradaLote']);
-Route::post('/registerCompraLote', [LoteController::class, 'registerCompraLote']);
+Route::middleware('auth:api')->post('/registerEntradaLote', [LoteController::class, 'registerEntradaLote']);
+Route::middleware('auth:api')->post('/registerCompraLote', [LoteController::class, 'registerCompraLote']);
 
 
 // Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
