@@ -1,21 +1,24 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProductoController;
-use App\Http\Controllers\EntradaLoteController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\PresentacionController;
 
 
 // ------------- CATEGORIAS ---------------
 Route::get('/listar_categorias', [CategoriaController::class, 'index']);
 Route::middleware('auth:api')->post('/crear_categoria', [CategoriaController::class, 'store']);
 
+// ------------- PRESENTACIONES ---------------
+Route::get('/listar_presentaciones', [PresentacionController::class, 'index']);
+
 
 // ------------- USERS ---------------
-Route::post('/register_user', [UserController::class, 'store']);
-Route::post('/register_client', [ClientController::class, 'store']);
+Route::middleware('auth:api')->get('/ver_user', [UserController::class, 'show']);
+Route::post('/register_user', [UserController::class, 'storeUser']);
+Route::post('/register_client', [UserController::class, 'storeClient']);
 Route::post('/login_user', [UserController::class, 'loginUser']);
 Route::post('/login_client', [UserController::class, 'loginClient']);
 Route::middleware('auth:api')->post('/logout_user', [UserController::class, 'logout']);

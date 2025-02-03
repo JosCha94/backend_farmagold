@@ -102,7 +102,7 @@ class LoteController extends Controller
             'lotes' => 'required|array',  // Cambié la validación a 'array'
             'lotes.*.producto' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
             'lotes.*.presentacion' => 'required|integer',
-            'lotes.*.marcas' => 'required|integer',
+            'lotes.*.marca' => 'required|integer',
             'lotes.*.cantidad' => 'required|integer',
             'lotes.*.precio_unitario' => 'required|numeric',
             'lotes.*.lote' => 'required|string|max:50',

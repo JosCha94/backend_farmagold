@@ -32,7 +32,7 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function storeUser(Request $request)
     {
         try {
             // Validar los datos de entrada
@@ -53,6 +53,44 @@ class UserController extends Controller
                 $request->email,
                 bcrypt($request->password), // Encriptar contraseña
                 $request->rol,
+                null,
+                null,
+                null,
+                null,
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+
+                'message' => $message
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function storeClient(Request $request)
+    {
+        try {
+            // Validar los datos de entrada
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users',
+                'password' => 'required|string|min:8',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
+                $request->name,
+                $request->email,
+                bcrypt($request->password), // Encriptar contraseña
+                2,
                 $request->nombre_comercial,
                 $request->ruc,
                 $request->razon_social,
@@ -74,9 +112,22 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show()
     {
-        //
+        try {
+            $userId = auth()->id();
+            $result = DB::select('
+            SELECT users.name, users.email, users.estado, roles.rol
+            FROM users
+            INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
+            INNER JOIN roles ON usuarios_roles.id_Rol = roles.id
+            WHERE users.id = ?
+        ', [$userId]);
+            return response()->json($result);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -84,7 +135,7 @@ class UserController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $userId = auth()->id();
     }
 
     /**
