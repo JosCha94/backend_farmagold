@@ -41,6 +41,7 @@ Route::group(
 
 Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
 Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
+Route::get('/lotes', [LoteController::class, 'index']);
 
 Route::middleware('auth:api')->post('/registerEntradaLote', [LoteController::class, 'registerEntradaLote']);
 Route::middleware('auth:api')->post('/registerCompraLote', [LoteController::class, 'registerCompraLote']);

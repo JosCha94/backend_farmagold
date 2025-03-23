@@ -12,8 +12,23 @@ class LoteController extends Controller
      */
     public function index()
     {
-        //
+        try {
+            $categories = DB::select('SELECT * FROM lotes');
+
+            // Retornar en formato JSON
+            return response()->json([
+                'success' => true,
+                'data' => $categories,
+            ], 200);
+        } catch (\Exception $e) {
+            // Manejo de errores
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
+            ], 500);
+        }
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -144,11 +159,9 @@ class LoteController extends Controller
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
-            'precio' => 'required|numeric',  // Cambié a 'numeric' para permitir decimales
             'lotes' => 'required|array',  // Cambié la validación a 'array'
             'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
             'lotes.*.cantidad' => 'required|integer',
-            'lotes.*.precio_unitario' => 'required|numeric',
         ]);
 
         if ($validator->fails()) {
@@ -157,9 +170,8 @@ class LoteController extends Controller
         $userId = auth()->id();
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_RegistroCompraLote(?, ?, ?)', [
+            $result = DB::select('CALL SP_RegistroCompraLote(?, ?)', [
                 $userId,
-                $request->precio,
                 json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
             ]);
 
