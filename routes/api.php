@@ -5,16 +5,17 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PresentacionController;
+use App\Http\Controllers\PaginaController;
 
 
 // ------------- CATEGORIAS ---------------
 Route::get('/listar_categorias', [CategoriaController::class, 'index']);
 Route::middleware('auth:api')->post('/crear_categoria', [CategoriaController::class, 'store']);
-
+Route::middleware('auth:api')->put('/editar_categoria', [CategoriaController::class, 'edit']);
 // ------------- PRESENTACIONES ---------------
 Route::get('/listar_presentaciones', [PresentacionController::class, 'index']);
-
-
+Route::middleware('auth:api')->put('/editar_presentacion', [PresentacionController::class, 'edit']);
+Route::middleware('auth:api')->post('/crear_presentacion', [PresentacionController::class, 'store']);
 // ------------- USERS ---------------
 Route::middleware('auth:api')->get('/ver_user', [UserController::class, 'show']);
 Route::post('/register_user', [UserController::class, 'storeUser']);
@@ -49,7 +50,8 @@ Route::middleware('auth:api')->post('/registerCompraLote', [LoteController::clas
 
 // Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
 
-
-
+//------------ PAGINAS ---------------
+Route::middleware('auth:api')->post('/register_page', [PaginaController::class, 'store']);
+Route::get('/show_page/{page}', [PaginaController::class, 'show']);
 
 

@@ -179,7 +179,8 @@ class LoteController extends Controller
             $message = $result[0]->mensaje;
 
             return response()->json([
-                'message' => $message
+                'message' => $message,
+                'status' => 'success'
             ], 201);
 
         } catch (\Exception $e) {

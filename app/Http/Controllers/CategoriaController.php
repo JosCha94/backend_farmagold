@@ -32,14 +32,6 @@ class CategoriaController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -60,6 +52,7 @@ class CategoriaController extends Controller
                 ], 422);
             }
             $userId = auth()->id();
+            // $userId = 1;
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_CrearCategoria(?, ?)', [
                 $userId,
@@ -67,51 +60,65 @@ class CategoriaController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
+            $status = $result[0]->status ?? -1;
+            $message = $result[0]->mensaje ?? 'Error desconocido';
 
             return response()->json([
-
-                'message' => $message
-            ], 201);
+                'success' => $status === 1,
+                'status' => $status,
+                'message' => $message,
+            ], $status === 1 ? 200 : 400);
 
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
-                'success' => false,
+                'success' => $status === 0,
+                'status' => $status,
                 'message' => 'Error al crear la categoría: ' . $e->getMessage(),
             ], 500);
         }
     }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Request $request)
     {
-        //
-    }
+        try {
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|integer',
+                'categoria' => 'required|string|max:45',
+                'estado' => 'required|integer',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            $userId = auth()->id();
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_ActualizarCategoria(?,?,?,?)', [
+                $userId,
+                $request->id,
+                $request->categoria,
+                $request->estado,
+            ]);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+            // Obtener el mensaje del resultado
+            $status = $result[0]->status ?? -1;
+            $message = $result[0]->mensaje ?? 'Error desconocido';
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+            return response()->json([
+                'success' => $status === 1,
+                'status' => $status,
+                'message' => $message,
+            ], $status === 1 ? 200 : 400);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }
