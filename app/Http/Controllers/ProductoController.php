@@ -7,15 +7,31 @@ use App\Models\ProductoCategoria;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ProductoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    public function index()
+    {
+        try {
+            $productos = DB::table('productos')->select('id', 'nombre', 'descripcion', 'estado')->get();
 
-    // SELECT lotes.id FROM lotes INNER JOIN productos ON lotes.fk_Producto = productos.id INNER JOIN inventarios ON inventarios.fk_Lotes = lotes.id WHERE productos.id = 1;
+            return response()->json([
+                'success' => true,
+                'data' => $productos,
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error al obtener productos: ' . $e->getMessage());
 
+            return response()->json([
+                'success' => false,
+                'message' => 'Error interno del servidor.',
+            ], 500);
+        }
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -86,9 +102,47 @@ class ProductoController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Request $request)
     {
-        //
+        try {
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|integer',
+                'producto' => 'required|string|max:45',
+                'descripcion' => 'required|string|max:255',
+                'estado' => 'required|integer',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+            $userId = auth()->id();
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_ActualizarProducto(?,?,?,?,?)', [
+                $userId,
+                $request->id,
+                $request->producto,
+                $request->descripcion,
+                $request->estado,
+            ]);
+
+            // Obtener el mensaje del resultado
+            $status = $result[0]->status ?? -1;
+            $message = $result[0]->mensaje ?? 'Error desconocido';
+
+            return response()->json([
+                'success' => $status === 1,
+                'status' => $status,
+                'message' => $message,
+            ], $status === 1 ? 200 : 400);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

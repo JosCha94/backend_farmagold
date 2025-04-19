@@ -9,13 +9,42 @@ use App\Http\Controllers\PaginaController;
 
 
 // ------------- CATEGORIAS ---------------
-Route::get('/listar_categorias', [CategoriaController::class, 'index']);
-Route::middleware('auth:api')->post('/crear_categoria', [CategoriaController::class, 'store']);
-Route::middleware('auth:api')->put('/editar_categoria', [CategoriaController::class, 'edit']);
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'categorias'
+    ],
+    function () {
+        Route::get('/listar', [CategoriaController::class, 'index']);
+        Route::middleware('auth:api')->post('/crear', [CategoriaController::class, 'store']);
+        Route::middleware('auth:api')->put('/editar', [CategoriaController::class, 'edit']);
+
+    }
+);
+
+
+// Route::get('/listar_categorias', [CategoriaController::class, 'index']);
+// Route::middleware('auth:api')->post('/crear_categoria', [CategoriaController::class, 'store']);
+// Route::middleware('auth:api')->put('/editar_categoria', [CategoriaController::class, 'edit']);
 // ------------- PRESENTACIONES ---------------
-Route::get('/listar_presentaciones', [PresentacionController::class, 'index']);
-Route::middleware('auth:api')->put('/editar_presentacion', [PresentacionController::class, 'edit']);
-Route::middleware('auth:api')->post('/crear_presentacion', [PresentacionController::class, 'store']);
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'presentaciones'
+    ],
+    function () {
+        Route::get('/listar', [PresentacionController::class, 'index']);
+        Route::middleware('auth:api')->put('/editar', [PresentacionController::class, 'edit']);
+        Route::middleware('auth:api')->post('/crear', [PresentacionController::class, 'store']);
+    }
+);
+
+
+// Route::get('/listar_presentaciones', [PresentacionController::class, 'index']);
+// Route::middleware('auth:api')->put('/editar_presentacion', [PresentacionController::class, 'edit']);
+// Route::middleware('auth:api')->post('/crear_presentacion', [PresentacionController::class, 'store']);
 // ------------- USERS ---------------
 Route::middleware('auth:api')->get('/ver_user', [UserController::class, 'show']);
 Route::post('/register_user', [UserController::class, 'storeUser']);
@@ -28,13 +57,17 @@ Route::middleware('auth:api')->put('delete_user', [UserController::class, 'destr
 
 
 // ------------- PRODUCTOS ---------------
+
 Route::group(
     [
         'middleware' => 'api',
-        'prefix' => 'product'
+        'prefix' => 'productos'
     ],
     function () {
-        Route::middleware('auth:api')->post('/register', [ProductoController::class, 'store']);
+        Route::get('/listar', [ProductoController::class, 'index']);
+        Route::middleware('auth:api')->post('/crear', [ProductoController::class, 'store']);
+        Route::middleware('auth:api')->put('/editar', [ProductoController::class, 'edit']);
+
         Route::middleware('auth:api')->post('/lote', [LoteController::class, 'store']);
 
     }
