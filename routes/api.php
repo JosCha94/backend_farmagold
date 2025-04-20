@@ -17,8 +17,10 @@ Route::group(
     ],
     function () {
         Route::get('/listar', [CategoriaController::class, 'index']);
+        Route::get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
         Route::middleware('auth:api')->post('/crear', [CategoriaController::class, 'store']);
         Route::middleware('auth:api')->put('/editar', [CategoriaController::class, 'edit']);
+        Route::middleware('auth:api')->delete('/delete', [CategoriaController::class, 'destroy']);
 
     }
 );
