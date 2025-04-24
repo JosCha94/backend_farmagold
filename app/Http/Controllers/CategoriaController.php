@@ -124,69 +124,111 @@ class CategoriaController extends Controller
         }
     }
 
-    public function show(string $id)
-    {
-        try {
-            $productos = DB::table('categorias_productos')
-                ->select('id_Categoria')
-                ->where('categorias_productos.id_Producto', $id)->get();
+    // ----------------- CATEGORIAS PRODUCTOS ------------------
 
-            return response()->json([
-                'success' => true,
-                'data' => $productos,
-            ], 200);
-        } catch (\Exception $e) {
-            Log::error('Error al obtener productos: ' . $e->getMessage());
+    // public function show(string $id)
+    // {
+    //     try {
+    //         $productos = DB::table('categorias_productos')
+    //             ->select('id_Categoria')
+    //             ->where('categorias_productos.id_Producto', $id)->get();
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Error interno del servidor.',
-            ], 500);
-        }
-    }
+    //         return response()->json([
+    //             'success' => true,
+    //             'data' => $productos,
+    //         ], 200);
+    //     } catch (\Exception $e) {
+    //         Log::error('Error al obtener productos: ' . $e->getMessage());
+
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Error interno del servidor.',
+    //         ], 500);
+    //     }
+    // }
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'categoria' => 'required|integer',
-            'producto' => 'required|integer',
-        ]);
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-        $userId = auth()->id();
-        $status = null; // Initialize $status
-        try {
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_BorrarCategoriaProducto(?, ?, ?)', [
-                $userId,
-                $request->categoria,
-                $request->producto,
-            ]);
+    // public function destroy(Request $request)
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'categoria' => 'required|integer',
+    //         'producto' => 'required|integer',
+    //     ]);
+    //     if ($validator->fails()) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'errors' => $validator->errors(),
+    //         ], 422);
+    //     }
+    //     $userId = auth()->id();
+    //     $status = null; // Initialize $status
+    //     try {
+    //         // Llamar al procedimiento almacenado
+    //         $result = DB::select('CALL SP_BorrarCategoriaProducto(?, ?, ?)', [
+    //             $userId,
+    //             $request->categoria,
+    //             $request->producto,
+    //         ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+    //         // Obtener el mensaje del resultado
+    //         $status = $result[0]->status ?? -1;
+    //         $message = $result[0]->mensaje ?? 'Error desconocido';
 
-            return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+    //         return response()->json([
+    //             'success' => $status === 1,
+    //             'status' => $status,
+    //             'message' => $message,
+    //         ], $status === 1 ? 200 : 400);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al eliminar la categoría: ' . $e->getMessage(),
-            ], 500);
-        }
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Error al eliminar la categoría: ' . $e->getMessage(),
+    //         ], 500);
+    //     }
+    // }
+    /**
+     * Show the form for creating a new resource.
+     */
+    // public function create(Request $request)
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'categoria' => 'required|integer',
+    //         'producto' => 'required|integer',
+    //     ]);
+    //     if ($validator->fails()) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'errors' => $validator->errors(),
+    //         ], 422);
+    //     }
+    //     $userId = auth()->id();
+    //     $status = null;
+    //     try {
+    //         // Llamar al procedimiento almacenado
+    //         $result = DB::select('CALL SP_AsignarCategoriaProducto(?, ?, ?)', [
+    //             $userId,
+    //             $request->categoria,
+    //             $request->producto,
+    //         ]);
 
-    }
+    //         // Obtener el mensaje del resultado
+    //         $status = $result[0]->status ?? -1;
+    //         $message = $result[0]->mensaje ?? 'Error desconocido';
 
+    //         return response()->json([
+    //             'success' => $status === 1,
+    //             'status' => $status,
+    //             'message' => $message,
+    //         ], $status === 1 ? 200 : 400);
+
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Error al error la categoríaProducto: ' . $e->getMessage(),
+    //         ], 500);
+    //     }
+    // }
 }
 

@@ -17,7 +17,15 @@ class ProductoController extends Controller
     public function index()
     {
         try {
-            $productos = DB::table('productos')->select('id', 'nombre', 'descripcion', 'estado')->get();
+            $productos = DB::table('productos')
+                ->join('categorias_productos', 'productos.id', '=', 'categorias_productos.id_Producto')
+                ->select(
+                    'productos.id as id',
+                    'productos.nombre as nombre',
+                    'productos.descripcion as descripcion',
+                    'productos.estado as estado',
+                    'categorias_productos.id_Categoria as categoria'
+                )->get();
 
             return response()->json([
                 'success' => true,
@@ -49,7 +57,7 @@ class ProductoController extends Controller
         try {
             // Validar los datos de entrada usando Validator
             $validator = Validator::make($request->all(), [
-                'nombre' => 'required|string|max:45|unique:productos',
+                'nombre' => 'required|string|max:45',
                 'descripcion' => 'required|string|max:255',
                 'categoria' => 'required|integer',
             ]);
@@ -222,4 +230,5 @@ class ProductoController extends Controller
             ], 400);
         }
     }
+
 }
