@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PresentacionController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\CategoriasProductosController;
+use App\Http\Controllers\MercadoPagoController;
 
 
 // ------------- CATEGORIAS ---------------
@@ -80,24 +81,47 @@ Route::group(
         Route::get('/listar', [ProductoController::class, 'index']);
         Route::middleware('auth:api')->post('/crear', [ProductoController::class, 'store']);
         Route::middleware('auth:api')->put('/editar', [ProductoController::class, 'edit']);
-
-        Route::middleware('auth:api')->post('/lote', [LoteController::class, 'store']);
+        Route::get('/{categoria}', [ProductoController::class, 'productsxcategory']);
 
     }
 );
 
-Route::get('/productos/{categoria}', [ProductoController::class, 'productsxcategory']);
-Route::get('/lotes/{producto}', [ProductoController::class, 'lotesxproduct']);
-Route::get('/lotes', [LoteController::class, 'index']);
 
-Route::middleware('auth:api')->post('/registerEntradaLote', [LoteController::class, 'registerEntradaLote']);
-Route::middleware('auth:api')->post('/registerCompraLote', [LoteController::class, 'registerCompraLote']);
+// ------------- LOTES ---------------
 
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'lotes'
+    ],
+    function () {
+        Route::get('/listar', [LoteController::class, 'index']);
+        Route::get('/{producto}', [LoteController::class, 'lotesxproduct']);
+        Route::middleware('auth:api')->post('/registerCompra', [LoteController::class, 'registerCompra']);
+        Route::middleware('auth:api')->post('/registerEntrada', [LoteController::class, 'registerEntrada']);
+        Route::middleware('auth:api')->post('/reservar', [LoteController::class, 'reservaLote']);
+        Route::middleware('auth:api')->post('/simularCompra', [LoteController::class, 'SimularCompra']);
 
-// Route::middleware('auth:api')->post('/register_entrada', [EntradaController::class, 'store']);
+    }
+);
 
 //------------ PAGINAS ---------------
-Route::middleware('auth:api')->post('/register_page', [PaginaController::class, 'store']);
-Route::get('/show_page/{page}', [PaginaController::class, 'show']);
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'pages'
+    ],
+    function () {
+        // Route::middleware('auth:api')->post('/register', [PaginaController::class, 'store']);
+        Route::post('/register', [PaginaController::class, 'store']);
+        Route::get('/show/{page}', [PaginaController::class, 'show']);
+    }
+);
+
+
+Route::post('/liberarStock', [LoteController::class, 'LiberarStock']);
+// Route::post('/pagar', [MercadoPagoController::class, 'mpPago']);
+Route::post('/mercadopago/preferencia', [MercadoPagoController::class, 'crearPreferencia']);
 
 

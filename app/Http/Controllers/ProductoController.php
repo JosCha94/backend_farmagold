@@ -198,37 +198,4 @@ class ProductoController extends Controller
         }
     }
 
-    public function lotesxproduct($producto = null)
-    {
-        if ($producto) {
-            try {
-                // Obtener los lotes para el producto específico
-                $lotes = DB::select("
-                    SELECT lotes.*
-                    FROM lotes
-                    INNER JOIN productos ON lotes.id_Producto = productos.id
-                    WHERE productos.id  = ?
-                ", [$producto]);
-
-                // Retornar en formato JSON
-                return response()->json([
-                    'success' => true,
-                    'data' => $lotes,
-                ], 200);
-            } catch (\Exception $e) {
-                // Manejo de errores
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error al obtener los lotes: ' . $e->getMessage(),
-                ], 500);
-            }
-        } else {
-            // Si no se proporciona un producto, se podría retornar un error
-            return response()->json([
-                'success' => false,
-                'message' => 'Producto no proporcionado.',
-            ], 400);
-        }
-    }
-
 }

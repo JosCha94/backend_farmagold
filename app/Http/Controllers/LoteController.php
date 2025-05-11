@@ -49,29 +49,7 @@ class LoteController extends Controller
     }
     public function store(Request $request)
     {
-        // $validator = Validator::make($request->all(), [
-        //     'productos' => 'required|array',
-        //     'productos.*.d_entrada' => 'required|integer',
-        //     'productos.*.d_producto' => 'required|integer',
-        //     'productos.*.d_presentacion' => 'required|integer',
-        //     'productos.*.d_marca' => 'required|integer',
-        //     'productos.*.d_cantidad' => 'required|integer',
-        //     'productos.*.d_precio' => 'required|numeric',
-        //     'productos.*.d_lote' => 'required|string|max:50',
-        //     'productos.*.d_vencimiento' => 'required|date',
-        //     'productos.*.d_descripcion' => 'required|string|max:100',
-        // ]);
-
-        // if ($validator->fails()) {
-        //     return response()->json(['errors' => $validator->errors()], 422);
-        // }
-
-        // try {
-        //     $resultados = $this->loteService->registrarLote($request->productos);
-        //     return response()->json(['message' => 'Productos registrados con éxito', 'resultados' => $resultados], 201);
-        // } catch (\Exception $e) {
-        //     return response()->json(['error' => $e->getMessage()], 500);
-        // }
+        //
     }
 
     /**
@@ -107,7 +85,62 @@ class LoteController extends Controller
     }
 
 
-    public function registerEntradaLote(Request $request)
+    public function lotesxproduct($producto = null)
+    {
+        if ($producto) {
+            try {
+                // Obtener los lotes para el producto específico
+                // $lotes = DB::select("
+                //     SELECT lotes.*
+                //     FROM lotes
+                //     INNER JOIN productos ON lotes.id_Producto = productos.id
+                //     WHERE productos.id  = ?
+                // ", [$producto]);
+
+                $lotes = DB::select("
+                SELECT l.id,
+                l.descripcion,
+                l.stock,
+                l.vencimiento,
+                l.precio_venta,
+                l.id_Presentacion,
+                l.id_Marca,
+                       l.stock - IFNULL(SUM(rs.cantidad), 0) AS stock_disponible
+                FROM lotes l
+                INNER JOIN productos p ON l.id_Producto = p.id
+                LEFT JOIN
+                    reservas_stock rs
+                    ON rs.id_lote = l.id
+                    AND rs.estado = 'pendiente'
+                WHERE
+                    p.id  = ?
+                GROUP BY
+                    l.id;
+            ", [$producto]);
+
+                // Retornar en formato JSON
+                return response()->json([
+                    'success' => true,
+                    'data' => $lotes,
+                ], 200);
+            } catch (\Exception $e) {
+                // Manejo de errores
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al obtener los lotes: ' . $e->getMessage(),
+                ], 500);
+            }
+        } else {
+            // Si no se proporciona un producto, se podría retornar un error
+            return response()->json([
+                'success' => false,
+                'message' => 'Producto no proporcionado.',
+            ], 400);
+        }
+    }
+
+
+    public function registerEntrada(Request $request)
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
@@ -155,7 +188,7 @@ class LoteController extends Controller
     }
 
 
-    public function registerCompraLote(Request $request)
+    public function registerCompra(Request $request)
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
@@ -186,6 +219,107 @@ class LoteController extends Controller
         } catch (\Exception $e) {
             // Capturar cualquier excepción y devolver un mensaje de error
             return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
+        }
+    }
+
+    public function reservaLote(Request $request)
+    {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'lotes' => 'required|array',  // Cambié la validación a 'array'
+            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes.*.cantidad' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        $userId = auth()->id();
+        try {
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_ReservarLotes(?, ?)', [
+                $userId,
+                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+                'message' => $message,
+                'status' => 'success'
+            ], 201);
+
+        } catch (\Exception $e) {
+            // Capturar cualquier excepción y devolver un mensaje de error
+            return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
+        }
+    }
+
+    public function SimularCompra(Request $request)
+    {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'lotes' => 'required|array',  // Cambié la validación a 'array'
+            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes.*.cantidad' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        $userId = auth()->id();
+        try {
+
+            // Obtener el mensaje del resultado
+            $message = 'compra simulada correctamente';
+            // sleep(60);
+            return response()->json([
+                'message' => $message,
+                'status' => 'success'
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Ocurrió un error al registrar la compra.',
+                'details' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function LiberarStock(Request $request)
+    {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'lotes' => 'required|array',  // Cambié la validación a 'array'
+            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes.*.cantidad' => 'required|integer',
+            'estado' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        $userId = auth()->id();
+        try {
+            // Llamar al procedimiento almacenado
+            $result = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
+                $userId,
+                json_encode($request->lotes),
+                $request->estado
+            ]);
+
+            // Obtener el mensaje del resultado
+            $message = $result[0]->mensaje;
+
+            return response()->json([
+                'message' => $message,
+                'status' => 'success'
+            ], 201);
+
+        } catch (\Exception $e) {
+            // Capturar cualquier excepción y devolver un mensaje de error
+            return response()->json(['error' => 'Ocurrió un error al eliminar el lote.', 'details' => $e->getMessage()], 500);
         }
     }
 
