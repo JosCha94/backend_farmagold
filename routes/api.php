@@ -7,7 +7,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PresentacionController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\CategoriasProductosController;
-use App\Http\Controllers\MercadoPagoController;
+use App\Http\Controllers\StripeController;
 
 
 // ------------- CATEGORIAS ---------------
@@ -121,7 +121,7 @@ Route::group(
 
 
 Route::post('/liberarStock', [LoteController::class, 'LiberarStock']);
-// Route::post('/pagar', [MercadoPagoController::class, 'mpPago']);
-Route::post('/mercadopago/preferencia', [MercadoPagoController::class, 'crearPreferencia']);
 
+
+Route::post('/create-payment-intent', [StripeController::class, 'StripePaymentIntent']);
 
