@@ -60,14 +60,25 @@ Route::group(
 );
 
 // ------------- USERS ---------------
-Route::middleware('auth:api')->get('/ver_user', [UserController::class, 'show']);
-Route::post('/register_user', [UserController::class, 'storeUser']);
-Route::post('/register_client', [UserController::class, 'storeClient']);
-Route::post('/login_user', [UserController::class, 'loginUser']);
-Route::post('/login_client', [UserController::class, 'loginClient']);
-Route::middleware('auth:api')->post('/logout_user', [UserController::class, 'logout']);
-Route::middleware('auth:api')->patch('update_user', [UserController::class, 'update']);
-Route::middleware('auth:api')->put('delete_user', [UserController::class, 'destroy']);
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'user'
+    ],
+    function () {
+        Route::middleware('auth:api')->get('/ver', [UserController::class, 'show']);
+        Route::post('/register', [UserController::class, 'storeUser']);
+        Route::post('/register_client', [UserController::class, 'storeClient']);
+        Route::post('/login', [UserController::class, 'loginUser']);
+        Route::post('/login_client', [UserController::class, 'loginClient']);
+        Route::middleware('auth:api')->post('/logout', [UserController::class, 'logout']);
+        Route::middleware('auth:api')->patch('update', [UserController::class, 'update']);
+        Route::middleware('auth:api')->put('delete', [UserController::class, 'destroy']);
+
+    }
+);
+
 
 
 // ------------- PRODUCTOS ---------------

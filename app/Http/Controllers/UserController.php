@@ -76,9 +76,13 @@ class UserController extends Controller
         try {
             // Validar los datos de entrada
             $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255',
-                'email' => 'required|string|email|max:255|unique:users',
+                'name' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+                'email' => 'required|string|email|max:255',
                 'password' => 'required|string|min:8',
+                'ruc' => 'required|numeric|digits:11',
+                'razon_social' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+                'nombre_comercial' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+                'direccion' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
             ]);
 
             if ($validator->fails()) {
@@ -101,9 +105,9 @@ class UserController extends Controller
             $message = $result[0]->mensaje;
 
             return response()->json([
-
-                'message' => $message
-            ], 201);
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje
+            ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
