@@ -1,4 +1,3 @@
-<!-- php artisan config:publish cors -->
 <?php
 return [
 
@@ -12,12 +11,12 @@ return [
     | in web browsers. You are free to adjust these settings as needed.
     |
     | To learn more: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
-    |
+    |<!-- php artisan config:publish cors -->
     */
 
     'paths' => ['api/*'],                  // Rutas afectadas por CORS (por ejemplo rutas de API)
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    'allowed_origins' => ['http://localhost:3000'],  // Orígenes permitidos (dominio y puerto exactos)
+    'allowed_origins' => ['http://localhost:3000', 'http://localhost:3001'],  // Orígenes permitidos (dominio y puerto exactos)
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['Content-Type', 'Authorization', 'X-Requested-With'],
     'exposed_headers' => [],
