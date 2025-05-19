@@ -195,6 +195,15 @@ class LoteController extends Controller
             'lotes' => 'required|array',  // Cambié la validación a 'array'
             'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
             'lotes.*.cantidad' => 'required|integer',
+            'envio' => 'required|array',
+            'envio.direccion' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+            'envio.referencia' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+            'envio.telefono' => 'required|string|max:20|regex:/^[0-9\-]+$/',
+            'pago' => 'required|array',
+            'pago.metodo' => 'required|string|max:255',
+            'pago.monto' => 'required|numeric',
+            'pago.estado' => 'required|string|max:45',
+            'pago.codigo_transaccion' => 'required|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -203,9 +212,11 @@ class LoteController extends Controller
         $userId = auth()->id();
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_RegistroCompraLote(?, ?)', [
+            $result = DB::select('CALL SP_RegistroCompraLote(?, ?, ?, ?)', [
                 $userId,
                 json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+                json_encode($request->envio),
+                json_encode($request->pago),
             ]);
 
             // Obtener el mensaje del resultado
@@ -255,38 +266,6 @@ class LoteController extends Controller
             return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
         }
     }
-
-    public function SimularCompra(Request $request)
-    {
-        // Validar los datos de entrada
-        $validator = Validator::make($request->all(), [
-            'lotes' => 'required|array',  // Cambié la validación a 'array'
-            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
-            'lotes.*.cantidad' => 'required|integer',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-        $userId = auth()->id();
-        try {
-
-            // Obtener el mensaje del resultado
-            $message = 'compra simulada correctamente';
-            // sleep(60);
-            return response()->json([
-                'message' => $message,
-                'status' => 'success'
-            ], 201);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Ocurrió un error al registrar la compra.',
-                'details' => $e->getMessage()
-            ], 500);
-        }
-    }
-
     public function LiberarStock(Request $request)
     {
         // Validar los datos de entrada

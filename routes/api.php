@@ -111,7 +111,6 @@ Route::group(
         Route::middleware('auth:api')->post('/registerCompra', [LoteController::class, 'registerCompra']);
         Route::middleware('auth:api')->post('/registerEntrada', [LoteController::class, 'registerEntrada']);
         Route::middleware('auth:api')->post('/reservar', [LoteController::class, 'reservaLote']);
-        Route::middleware('auth:api')->post('/simularCompra', [LoteController::class, 'SimularCompra']);
 
     }
 );
