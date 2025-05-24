@@ -1,4 +1,6 @@
 <?php
+use App\Http\Controllers\CorreoController;
+use App\Http\Controllers\MailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductoController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\PresentacionController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\CategoriasProductosController;
 use App\Http\Controllers\StripeController;
+use App\Http\Controllers\PHPMailerController;
 
 
 // ------------- CATEGORIAS ---------------
@@ -135,3 +138,6 @@ Route::post('/liberarStock', [LoteController::class, 'LiberarStock']);
 
 Route::post('/create-payment-intent', [StripeController::class, 'StripePaymentIntent']);
 
+
+Route::post('/send-email', [CorreoController::class, 'sendTestEmail']);
+Route::post('/register', [MailController::class, 'register']);
