@@ -18,10 +18,10 @@ class CorreoController extends Controller
                 'email' => 'required|string|email|max:255',
 
             ]);
-
+            $data = $request->all();
 
             // Enviar correo de prueba
-            Mail::to($request->email)->send(new ContactMail());
+            Mail::to($request->email)->send(new ContactMail($data));
 
             return response()->json([
                 'success' => true,
@@ -40,6 +40,34 @@ class CorreoController extends Controller
             //     'message' => 'Hubo un error al enviar el correo de prueba.',
             //     'error' => $e->getMessage()
             // ], 500);
+        }
+    }
+
+    public function RecartidorEmail(Request $request)
+    {
+        try {
+            // **1. Valida el campo 'to_email' del Request**
+            $request->validate([
+                'email' => 'required|string|email|max:255',
+
+            ]);
+            $data = $request->all();
+
+            // Enviar correo de prueba
+            Mail::to($request->email)->send(new ContactMail($data));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Correo de prueba enviado exitosamente a Mailtrap!',
+            ], 200);
+
+        } catch (\Exception $e) {
+            // Log del error
+            return response()->json([
+                'message' => 'Ocurrió un error al procesar tu solicitud.',
+                'error' => $e->getMessage()
+            ], 500);
+
         }
     }
 }

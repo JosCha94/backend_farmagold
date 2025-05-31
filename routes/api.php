@@ -140,4 +140,7 @@ Route::post('/create-payment-intent', [StripeController::class, 'StripePaymentIn
 
 
 Route::post('/send-email', [CorreoController::class, 'sendTestEmail']);
+Route::post('/send-repartidor-email', [CorreoController::class, 'RecartidorEmail']);
+
+
 Route::post('/register', [MailController::class, 'register']);

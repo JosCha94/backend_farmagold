@@ -50,6 +50,7 @@
         </ul>
 
         <p>Si recibes este correo, significa que la configuración de Mailtrap está funcionando correctamente.</p>
+        <p><strong>Nombre:</strong> {{ $nombre }}</p>
     </div>
 
     <div class="footer">

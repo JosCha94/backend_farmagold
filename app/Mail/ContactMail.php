@@ -12,9 +12,10 @@ class ContactMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct()
+    public $data;
+    public function __construct($data)
     {
-        //
+        $this->data = $data;
     }
 
     public function envelope(): Envelope
@@ -28,6 +29,9 @@ class ContactMail extends Mailable
     {
         return new Content(
             view: 'emails.contacto',
+            with: [
+                'nombre' => $this->data['nombre'],
+            ]
         );
     }
 

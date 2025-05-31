@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cookie;
 
 // php artisan make:controller NombreDelControlador --resource
 
@@ -232,16 +233,29 @@ class UserController extends Controller
             if (!$token = auth('api')->login(User::find($user->id))) {
                 return response()->json(['message' => 'Unable to generate token'], 500);
             }
-            // $token = JWTAuth::fromUser($user);
 
+            $cookie = cookie(
+
+                'mi_cookie',
+                $token,
+                config('jwt.ttl'), // minutos
+                '/',
+                'localhost', // Dominio
+                config('app.env') === 'production',     // true en producción, false en desarrollo si no usas HTTPS
+                true,         // HttpOnly
+                false,
+                'Lax'// Default a Lax para mayor seguridad, ver CORS abajo para compatibilidad
+            );
+
+            // Retornar la respuesta con la cookie
             return response()->json([
                 'message' => 'Login successful',
-                'token' => $token,
                 'user' => [
                     'name' => $user->name,
                     'email' => $user->email,
                 ]
-            ]);
+            ])->withCookie($cookie);
+
         } catch (\Exception $e) {
             // Manejo de errores y excepciones
             return response()->json([
@@ -309,7 +323,10 @@ class UserController extends Controller
             // Invalidar el token actual
             auth()->invalidate(true);
 
-            return response()->json(['message' => 'Logout correcto'], 200);
+            // Eliminar la cookie con el JWT
+            $cookie = Cookie::forget('mi_cookie');
+
+            return response()->json(['message' => 'Logout correcto'], 200)->withCookie($cookie);
         } catch (JWTException $exception) {
 
             return response()->json(['message' => 'Error al cerrar sesión'], 500);

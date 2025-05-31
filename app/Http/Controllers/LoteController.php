@@ -5,6 +5,7 @@ use App\Services\LoteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Mail\ContactMail;
 class LoteController extends Controller
 {
     /**
@@ -221,6 +222,17 @@ class LoteController extends Controller
 
             // Obtener el mensaje del resultado
             $message = $result[0]->mensaje;
+            $status = $result[0]->status;
+
+            // Solo envía el correo si status es 1 (éxito)
+            if ($status == 1) {
+                $data = [
+                    "email" => $result[0]->currier_email,
+                    "nombre" => $result[0]->currier_name
+                ];
+
+                \Mail::to($result[0]->currier_email)->send(new ContactMail($data));
+            }
 
             return response()->json([
                 'message' => $message,
