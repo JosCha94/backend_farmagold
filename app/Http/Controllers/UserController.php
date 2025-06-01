@@ -122,14 +122,13 @@ class UserController extends Controller
         try {
             $userId = auth()->id();
             $result = DB::select('
-            SELECT users.name, users.email, users.estado, roles.rol
-            FROM users
-            INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
-            INNER JOIN roles ON usuarios_roles.id_Rol = roles.id
-            WHERE users.id = ?
-        ', [$userId]);
+                SELECT users.name, users.email, users.estado, roles.rol
+                FROM users
+                INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
+                INNER JOIN roles ON usuarios_roles.id_Rol = roles.id
+                WHERE users.id = ?
+            ', [$userId]);
             return response()->json($result);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -327,10 +326,16 @@ class UserController extends Controller
             $cookie = Cookie::forget('mi_cookie');
 
             return response()->json(['message' => 'Logout correcto'], 200)->withCookie($cookie);
-        } catch (JWTException $exception) {
 
-            return response()->json(['message' => 'Error al cerrar sesión'], 500);
+        } catch (JWTException $exception) {
+            return response()->json([
+                'message' => 'Error al cerrar sesión',
+                'error' => $exception->getMessage() // Devuelve el mensaje del error (útil para debug)
+            ], 500);
         }
     }
 
 }
+
+
+// php artisan serve --host=localhost
