@@ -297,16 +297,29 @@ class UserController extends Controller
             if (!$token = auth('api')->login(User::find($user->id))) {
                 return response()->json(['message' => 'Unable to generate token'], 500);
             }
-            // $token = JWTAuth::fromUser($user);
 
+            $cookie = cookie(
+
+                'mi_cookie',
+                $token,
+                config('jwt.ttl'), // minutos
+                '/',
+                'localhost', // Dominio
+                config('app.env') === 'production',     // true en producción, false en desarrollo si no usas HTTPS
+                true,         // HttpOnly
+                false,
+                'Lax'// Default a Lax para mayor seguridad, ver CORS abajo para compatibilidad
+            );
+
+            // Retornar la respuesta con la cookie
             return response()->json([
                 'message' => 'Login successful',
-                'token' => $token,
                 'user' => [
                     'name' => $user->name,
                     'email' => $user->email,
                 ]
-            ]);
+            ])->withCookie($cookie);
+
         } catch (\Exception $e) {
             // Manejo de errores y excepciones
             return response()->json([
