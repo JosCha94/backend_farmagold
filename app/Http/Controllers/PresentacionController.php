@@ -53,9 +53,10 @@ class PresentacionController extends Controller
             $userId = auth()->id();
             // $userId = 1;
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearPresentacion(?, ?)', [
+            $result = DB::select('CALL SP_CrearPresentacion(?, ?, ?)', [
                 $userId,
                 $request->presentacion,
+                1
             ]);
 
             // Obtener el mensaje del resultado
@@ -96,11 +97,12 @@ class PresentacionController extends Controller
             }
             $userId = auth()->id();
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarPresentacion(?,?,?,?)', [
+            $result = DB::select('CALL SP_ActualizarPresentacion(?,?,?,?,?)', [
                 $userId,
                 $request->id,
                 $request->presentacion,
                 $request->estado,
+                1
             ]);
 
             // Obtener el mensaje del resultado

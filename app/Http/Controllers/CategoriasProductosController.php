@@ -43,10 +43,12 @@ class CategoriasProductosController extends Controller
         $status = null;
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_AsignarCategoriaProducto(?, ?, ?)', [
+            $result = DB::select('CALL SP_AsignarCategoriaProducto(?, ?, ?, ?, ?)', [
                 $userId,
                 $request->categoria,
                 $request->producto,
+                1,
+                FALSE
             ]);
 
             // Obtener el mensaje del resultado
@@ -125,10 +127,11 @@ class CategoriasProductosController extends Controller
         $status = null; // Initialize $status
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_BorrarCategoriaProducto(?, ?, ?)', [
+            $result = DB::select('CALL SP_BorrarCategoriaProducto(?, ?, ?, ?)', [
                 $userId,
                 $request->categoria,
                 $request->producto,
+                1
             ]);
 
             // Obtener el mensaje del resultado

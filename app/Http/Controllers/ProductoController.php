@@ -72,19 +72,20 @@ class ProductoController extends Controller
 
             $userId = auth()->id();
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearProductoConCategoria(?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_CrearProductoConCategoria(?, ?, ?, ?, ?)', [
                 $userId,
                 $request->nombre,
                 $request->descripcion,
                 $request->categoria,
+                1
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
+            // $message = $result[0]->mensaje;
 
             return response()->json([
-
-                'message' => $message
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje
             ], 201);
 
         } catch (\Exception $e) {
@@ -127,12 +128,13 @@ class ProductoController extends Controller
             }
             $userId = auth()->id();
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarProducto(?,?,?,?,?)', [
+            $result = DB::select('CALL SP_ActualizarProducto(?,?,?,?,?,?)', [
                 $userId,
                 $request->id,
                 $request->producto,
                 $request->descripcion,
                 $request->estado,
+                1
             ]);
 
             // Obtener el mensaje del resultado
