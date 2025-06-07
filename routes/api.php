@@ -125,7 +125,7 @@ Route::group(
     ],
     function () {
         // Route::middleware('auth:api')->post('/register', [PaginaController::class, 'store']);
-        Route::post('/register', [PaginaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/register', [PaginaController::class, 'store']);
         Route::get('/show/{page}', [PaginaController::class, 'show']);
     }
 );

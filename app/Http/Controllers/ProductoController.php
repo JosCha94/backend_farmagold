@@ -85,7 +85,7 @@ class ProductoController extends Controller
 
             return response()->json([
                 'status' => $result[0]->status,
-                'message' => $result[0]->mensaje
+                'message' => $result[0]->mensaje,
             ], 201);
 
         } catch (\Exception $e) {

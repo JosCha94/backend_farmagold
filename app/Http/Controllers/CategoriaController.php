@@ -56,9 +56,10 @@ class CategoriaController extends Controller
             $userId = auth()->id();
             // $userId = 1;
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearCategoria(?, ?)', [
+            $result = DB::select('CALL SP_CrearCategoria(?, ?, ?)', [
                 $userId,
                 $request->categoria,
+                1
             ]);
 
             // Obtener el mensaje del resultado
@@ -99,11 +100,12 @@ class CategoriaController extends Controller
             }
             $userId = auth()->id();
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarCategoria(?,?,?,?)', [
+            $result = DB::select('CALL SP_ActualizarCategoria(?,?,?,?,?)', [
                 $userId,
                 $request->id,
                 $request->categoria,
                 $request->estado,
+                1
             ]);
 
             // Obtener el mensaje del resultado
