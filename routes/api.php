@@ -1,11 +1,13 @@
 <?php
 use App\Http\Controllers\CorreoController;
+use App\Http\Controllers\EntradaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PresentacionController;
+use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\CategoriasProductosController;
 use App\Http\Controllers\StripeController;
@@ -19,11 +21,12 @@ Route::group(
         'prefix' => 'categorias'
     ],
     function () {
-        Route::get('/listar', [CategoriaController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/crear', [CategoriaController::class, 'store']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/editar', [CategoriaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [CategoriaController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [CategoriaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [CategoriaController::class, 'edit']);
         // ---------- CATEGORIAS PRODUCTOS ---------------
-        Route::get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
+    
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete', [CategoriaController::class, 'destroy']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/asignar', [CategoriaController::class, 'create']);
 
@@ -54,9 +57,23 @@ Route::group(
         'prefix' => 'presentaciones'
     ],
     function () {
-        Route::get('/listar', [PresentacionController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PresentacionController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/editar', [PresentacionController::class, 'edit']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/crear', [PresentacionController::class, 'store']);
+    }
+);
+
+// ------------- MARCAS ---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'marcas'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [MarcaController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/editar', [MarcaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/crear', [MarcaController::class, 'store']);
     }
 );
 
@@ -139,3 +156,6 @@ Route::post('/create-payment-intent', [StripeController::class, 'StripePaymentIn
 
 Route::post('/send-email', [CorreoController::class, 'sendTestEmail']);
 Route::post('/send-repartidor-email', [CorreoController::class, 'RecartidorEmail']);
+
+
+Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/entrada', [EntradaController::class, 'index']);

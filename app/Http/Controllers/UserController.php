@@ -120,14 +120,19 @@ class UserController extends Controller
     public function show()
     {
         try {
+
             $userId = auth()->id();
-            $result = DB::select('
-                SELECT users.name, users.email, users.estado, roles.rol
-                FROM users
-                INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
-                INNER JOIN roles ON usuarios_roles.id_Rol = roles.id
-                WHERE users.id = ?
-            ', [$userId]);
+            $result = DB::select(
+                'SELECT users.id, users.name, users.email, users.password,
+           GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
+             FROM users
+             INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
+             WHERE users.id = ?
+               AND users.estado = 1
+               AND usuarios_roles.estado = 1
+             GROUP BY users.id, users.name, users.email, users.password',
+                [$userId]
+            );
             return response()->json($result);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -199,6 +204,7 @@ class UserController extends Controller
         }
     }
 
+
     public function loginUser(Request $request)
     {
         try {
@@ -206,31 +212,65 @@ class UserController extends Controller
             $credentials = $request->only(['email', 'password']);
 
             if (empty($credentials['email']) || empty($credentials['password'])) {
-                return response()->json(['message' => 'Email and password are required'], 400);
+                return response()->json([
+                    'status' => 401,
+                    'message' => 'Email y contraseña son requeridos',
+                ], 401);
             }
 
             $email = $credentials['email'];
             $password = $credentials['password'];
-            $rol_id = 1; // ID del rol "cliente"
 
-            // Llamar al procedimiento almacenado para obtener el usuario
-            $user = DB::select('CALL SP_GetUserAutorizado(?, ?)', [$email, $rol_id]);
+
+            $userResult = DB::select(
+                'SELECT users.id, users.name, users.email, users.password,
+                    GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
+             FROM users
+             INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
+             WHERE users.email = ?
+               AND users.estado = 1
+               AND usuarios_roles.estado = 1
+             GROUP BY users.id, users.name, users.email, users.password',
+                [$email]
+            );
 
             // Verificar si se encontró un usuario
-            if (empty($user)) {
-                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+            if (empty($userResult)) {
+                return response()->json([
+                    'status' => 401,
+                    'message' => 'Sesión no autorizada o credenciales inválidas',
+                ], 401);
             }
 
-            $user = $user[0]; // Tomar el primer (y único) resultado del SP
+            $user = $userResult[0]; // Tomar el primer (y único) resultado del SP
 
             // Comparar la contraseña proporcionada con el hash almacenado
             if (!Hash::check($password, $user->password)) {
-                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
+                return response()->json([
+                    'status' => 401,
+                    'message' => 'Sesión no autorizada o credenciales inválidas',
+                ], 401);
             }
 
-            // Generar el token JWT
-            if (!$token = auth('api')->login(User::find($user->id))) {
-                return response()->json(['message' => 'Unable to generate token'], 500);
+
+            // Preparar los roles
+            $rolesArray = !empty($user->roles) ? explode(',', $user->roles) : [];
+
+            // ⭐ CAMBIO PRINCIPAL: Agregar claims personalizados antes de generar el token
+            $customClaims = [
+                'roles' => $rolesArray,           // Los roles del usuario
+                // 'name' => $user->name,            // Nombre (opcional, para no hacer consultas)
+                // 'email' => $user->email           // Email (opcional, para no hacer consultas)
+            ];
+
+            // Generar el token JWT CON los claims personalizados
+            $token = auth('api')->claims($customClaims)->login(User::find($user->id));
+
+            if (!$token) {
+                return response()->json([
+                    'status' => 500,
+                    'message' => 'No se puede generar el token',
+                ], 500);
             }
 
             $cookie = cookie(
@@ -252,6 +292,7 @@ class UserController extends Controller
                 'user' => [
                     'name' => $user->name,
                     'email' => $user->email,
+                    'roles' => explode(',', $user->roles)
                 ]
             ])->withCookie($cookie);
 
@@ -276,7 +317,7 @@ class UserController extends Controller
 
             $email = $credentials['email'];
             $password = $credentials['password'];
-            $rol_id = 2; // ID del rol "cliente"
+            $rol_id = '1,2'; // ID del rol "cliente"
 
             // Llamar al procedimiento almacenado para obtener el usuario
             $user = DB::select('CALL SP_GetUserAutorizado(?, ?)', [$email, $rol_id]);

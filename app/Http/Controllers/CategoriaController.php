@@ -20,16 +20,19 @@ class CategoriaController extends Controller
             $categories = DB::select('SELECT * FROM categorias');
 
             // Retornar en formato JSON
-            return response()->json([
-                'success' => true,
-                'data' => $categories,
-            ], 200);
+            // return response()->json([
+            //     'success' => true,
+            //     'data' => $categories,
+            // ], 200);
+            return response()->json(['data' => $categories,], 200);
         } catch (\Exception $e) {
             // Manejo de errores
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
-            ], 500);
+            // return response()->json([
+            //     'success' => false,
+            //     'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
+            // ], 500);
+            return response()->json(['Error al obtener las categorías: ' . $e->getMessage(),], 500);
+
         }
     }
 
@@ -66,19 +69,16 @@ class CategoriaController extends Controller
             $status = $result[0]->status ?? -1;
             $message = $result[0]->mensaje ?? 'Error desconocido';
 
-            return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+            // return response()->json([
+            //     'success' => $status === 1,
+            //     'status' => $status,
+            //     'message' => $message,
+            // ], $status === 1 ? 200 : 400);
 
+            return response()->json(['message' => $message], $status);
         } catch (\Exception $e) {
             // Manejo de errores
-            return response()->json([
-                'success' => $status === 0,
-                'status' => $status,
-                'message' => 'Error al crear la categoría: ' . $e->getMessage(),
-            ], 500);
+            return response()->json(['message' => 'Error al crear la categoría: ' . $e->getMessage()], 500);
         }
     }
     /**
@@ -112,17 +112,20 @@ class CategoriaController extends Controller
             $status = $result[0]->status ?? -1;
             $message = $result[0]->mensaje ?? 'Error desconocido';
 
-            return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+            // return response()->json([
+            //     'success' => $status === 1,
+            //     'status' => $status,
+            //     'message' => $message,
+            // ], $status === 1 ? 200 : 400);
+
+            return response()->json(['message' => $message], $status);
 
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
-            ], 500);
+            // return response()->json([
+            //     'success' => false,
+            //     'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+            // ], 500);
+            return response()->json(['Error al actualizar la categoría: ' . $e->getMessage()], 500);
         }
     }
 

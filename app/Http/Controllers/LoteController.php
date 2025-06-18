@@ -167,19 +167,18 @@ class LoteController extends Controller
 
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?, ?, ?)', [
                 $userId,
+                1,
                 $request->proveedor,
                 $request->precio,
                 $request->url_doc,
                 json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
             ]);
 
-            // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-
             return response()->json([
-                'message' => $message
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje,
             ], 201);
 
         } catch (\Exception $e) {
