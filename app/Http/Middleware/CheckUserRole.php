@@ -42,7 +42,10 @@ class CheckUserRole
                 }
 
                 if (!$hasRole) {
-                    return response()->json(['message' => 'Unauthorized: You do not have the required role.'], 403);
+                    return response()->json([
+                        'status' => '0',
+                        'message' => 'Unauthorized: You do not have the required role.'
+                    ], 403);
                 }
             }
 
@@ -51,11 +54,11 @@ class CheckUserRole
             // $userEmail = $claims->get('email');
 
         } catch (TokenExpiredException $e) {
-            return response()->json(['message' => 'Token has expired'], 401);
+            return response()->json(['status' => '0', 'message' => 'Token has expired'], 401);
         } catch (TokenInvalidException $e) {
-            return response()->json(['message' => 'Token is invalid'], 401);
+            return response()->json(['status' => '0', 'message' => 'Token is invalid'], 401);
         } catch (JWTException $e) {
-            return response()->json(['message' => 'Token not provided or other JWT error'], 401);
+            return response()->json(['status' => '0', 'message' => 'Token not provided or other JWT error'], 401);
         }
 
         return $next($request);

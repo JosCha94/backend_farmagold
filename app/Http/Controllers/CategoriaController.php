@@ -20,18 +20,15 @@ class CategoriaController extends Controller
             $categories = DB::select('SELECT * FROM categorias');
 
             // Retornar en formato JSON
-            // return response()->json([
-            //     'success' => true,
-            //     'data' => $categories,
-            // ], 200);
-            return response()->json(['data' => $categories,], 200);
+            return response()->json([
+                'data' => $categories,
+            ], 200);
         } catch (\Exception $e) {
             // Manejo de errores
-            // return response()->json([
-            //     'success' => false,
-            //     'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
-            // ], 500);
-            return response()->json(['Error al obtener las categorías: ' . $e->getMessage(),], 500);
+            return response()->json([
+                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
+            ], 500);
+
 
         }
     }
@@ -57,28 +54,25 @@ class CategoriaController extends Controller
                 ], 422);
             }
             $userId = auth()->id();
-            // $userId = 1;
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearCategoria(?, ?, ?)', [
-                $userId,
-                $request->categoria,
-                1
+
+            DB::table('categorias')->insert([
+                'nombre' => $request->categoria,
+                'created_at' => now(),
             ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+            // Retornar respuesta exitosa
+            return response()->json([
+                'status' => 1,
+                'mensaje' => 'Categoría creada exitosamente.'
+            ], 201);
 
-            // return response()->json([
-            //     'success' => $status === 1,
-            //     'status' => $status,
-            //     'message' => $message,
-            // ], $status === 1 ? 200 : 400);
-
-            return response()->json(['message' => $message], $status);
         } catch (\Exception $e) {
             // Manejo de errores
-            return response()->json(['message' => 'Error al crear la categoría: ' . $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'mensaje' => 'Error al crear la categoría.',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
     /**
@@ -98,34 +92,35 @@ class CategoriaController extends Controller
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarCategoria(?,?,?,?,?)', [
-                $userId,
-                $request->id,
-                $request->categoria,
-                $request->estado,
-                1
-            ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+            $result = DB::table('categorias')
+                ->where('id', $request->id)
+                ->update([
+                    'nombre' => $request->categoria,
+                    'estado' => $request->estado,
+                    'updated_at' => now(),
+                ]);
 
-            // return response()->json([
-            //     'success' => $status === 1,
-            //     'status' => $status,
-            //     'message' => $message,
-            // ], $status === 1 ? 200 : 400);
 
-            return response()->json(['message' => $message], $status);
 
+            if ($result) {
+                return response()->json([
+                    'status' => 1,
+                    'message' => 'Categoría actualizada correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'No se encontró la categoría o no hubo cambios.',
+                ], 404);
+            }
         } catch (\Exception $e) {
-            // return response()->json([
-            //     'success' => false,
-            //     'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
-            // ], 500);
-            return response()->json(['Error al actualizar la categoría: ' . $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'mensaje' => 'Error al editar la categoría.',
+                'error' => $e->getMessage()
+            ], 500);
+            ;
         }
     }
 
