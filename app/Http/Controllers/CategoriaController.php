@@ -21,15 +21,16 @@ class CategoriaController extends Controller
 
             // Retornar en formato JSON
             return response()->json([
+                'status' => 1,
                 'data' => $categories,
             ], 200);
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
-                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => 'Error al listar las categoría.',
+                'error' => $e->getMessage()
             ], 500);
-
-
         }
     }
 
@@ -49,11 +50,11 @@ class CategoriaController extends Controller
             // Si la validación falla, devolver errores
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
+
 
             DB::table('categorias')->insert([
                 'nombre' => $request->categoria,
@@ -63,14 +64,14 @@ class CategoriaController extends Controller
             // Retornar respuesta exitosa
             return response()->json([
                 'status' => 1,
-                'mensaje' => 'Categoría creada exitosamente.'
-            ], 201);
+                'message' => 'Categoría creada exitosamente.'
+            ], 200);
 
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
                 'code' => $e->getCode(),
-                'mensaje' => 'Error al crear la categoría.',
+                'message' => 'Error al crear la categoría.',
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -88,7 +89,7 @@ class CategoriaController extends Controller
             ]);
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
@@ -117,10 +118,9 @@ class CategoriaController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
-                'mensaje' => 'Error al editar la categoría.',
+                'message' => 'Error al editar la categoría.',
                 'error' => $e->getMessage()
             ], 500);
-            ;
         }
     }
 
@@ -171,9 +171,9 @@ class CategoriaController extends Controller
     //             $request->producto,
     //         ]);
 
-    //         // Obtener el mensaje del resultado
+    //         // Obtener el message del resultado
     //         $status = $result[0]->status ?? -1;
-    //         $message = $result[0]->mensaje ?? 'Error desconocido';
+    //         $message = $result[0]->message ?? 'Error desconocido';
 
     //         return response()->json([
     //             'success' => $status === 1,
@@ -213,9 +213,9 @@ class CategoriaController extends Controller
     //             $request->producto,
     //         ]);
 
-    //         // Obtener el mensaje del resultado
+    //         // Obtener el message del resultado
     //         $status = $result[0]->status ?? -1;
-    //         $message = $result[0]->mensaje ?? 'Error desconocido';
+    //         $message = $result[0]->message ?? 'Error desconocido';
 
     //         return response()->json([
     //             'success' => $status === 1,

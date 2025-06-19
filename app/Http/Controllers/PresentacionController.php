@@ -17,15 +17,14 @@ class PresentacionController extends Controller
             $presentaciones = DB::table('presentaciones')->select('id', 'nombre', 'estado')->get();
 
             return response()->json([
-                'success' => true,
+                'status' => 1,
                 'data' => $presentaciones,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener presentaciones: ' . $e->getMessage());
-
             return response()->json([
-                'success' => false,
-                'message' => 'Error interno del servidor.',
+                'code' => $e->getCode(),
+                'message' => 'Error al listar las presentaciones.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -46,35 +45,27 @@ class PresentacionController extends Controller
             // Si la validación falla, devolver errores
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // $userId = 1;
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearPresentacion(?, ?, ?)', [
-                $userId,
-                $request->presentacion,
-                1
+
+            DB::table('presentaciones')->insert([
+                'nombre' => $request->presentacion,
+                'created_at' => now(),
             ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
-
             return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+                'status' => 1,
+                'message' => 'Presentación creada exitosamente.'
+            ], 200);
 
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
-                'success' => $status === 0,
-                'status' => $status,
-                'message' => 'Error al crear la presentacion: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => 'Error al crear la presentacion.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -91,34 +82,35 @@ class PresentacionController extends Controller
             ]);
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'stsatus' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarPresentacion(?,?,?,?,?)', [
-                $userId,
-                $request->id,
-                $request->presentacion,
-                $request->estado,
-                1
-            ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+            $result = DB::table('presentaciones')
+                ->where('id', $request->id)
+                ->update([
+                    'nombre' => $request->presentacion,
+                    'estado' => $request->estado,
+                    'updated_at' => now(),
+                ]);
 
-            return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
-
+            if ($result) {
+                return response()->json([
+                    'status' => 1,
+                    'message' => 'Presentación actualizada correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'No se encontró la presentacion o no hubo cambios.',
+                ], 404);
+            }
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => 'Error al editar la presentacion.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }

@@ -122,35 +122,36 @@ class ProductoController extends Controller
             ]);
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarProducto(?,?,?,?,?,?)', [
-                $userId,
-                $request->id,
-                $request->producto,
-                $request->descripcion,
-                $request->estado,
-                1
-            ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+            $result = DB::table('productos')
+                ->where('id', $request->id)
+                ->update([
+                    'nombre' => $request->producto,
+                    'descripcion' => $request->descripcion,
+                    'estado' => $request->estado,
+                    'updated_at' => now(),
+                ]);
 
-            return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
-
+            if ($result) {
+                return response()->json([
+                    'status' => 1,
+                    'message' => 'Producto actualizado correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'No se encontró la producto o no hubo cambios.',
+                ], 404);
+            }
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => 'Error al editar el producto.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }

@@ -24,6 +24,7 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [CategoriaController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [CategoriaController::class, 'store']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [CategoriaController::class, 'edit']);
+
         // ---------- CATEGORIAS PRODUCTOS ---------------
     
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
@@ -58,8 +59,8 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PresentacionController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/editar', [PresentacionController::class, 'edit']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/crear', [PresentacionController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [PresentacionController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [PresentacionController::class, 'store']);
     }
 );
 
@@ -107,9 +108,9 @@ Route::group(
         'prefix' => 'productos'
     ],
     function () {
-        Route::get('/listar', [ProductoController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/crear', [ProductoController::class, 'store']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/editar', [ProductoController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [ProductoController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [ProductoController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [ProductoController::class, 'edit']);
         Route::get('/{categoria}', [ProductoController::class, 'productsxcategory']);
 
     }
