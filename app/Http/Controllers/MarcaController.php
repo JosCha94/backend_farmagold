@@ -21,11 +21,9 @@ class MarcaController extends Controller
                 'data' => $marcas,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener marcas: ' . $e->getMessage());
-
             return response()->json([
-                'success' => false,
-                'message' => 'Error interno del servidor.',
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -35,7 +33,6 @@ class MarcaController extends Controller
      */
     public function store(Request $request)
     {
-
         try {
 
             // Validar los datos de entrada usando Validator
@@ -46,35 +43,26 @@ class MarcaController extends Controller
             // Si la validación falla, devolver errores
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // $userId = 1;
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearMarca(?, ?, ?)', [
-                $userId,
-                $request->marca,
-                1
+
+            DB::table('marcas')->insert([
+                'nombre' => $request->marca,
+                'created_at' => now(),
             ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
-
             return response()->json([
-                'success' => true,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+                'status' => 1,
+                'message' => 'Marca creada exitosamente.'
+            ], 200);
 
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
-                'success' => false,
-                'status' => $status,
-                'message' => 'Error al crear la marca: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -86,39 +74,39 @@ class MarcaController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'id' => 'required|integer',
-                'presentacion' => 'required|string|max:45',
+                'marca' => 'required|string|max:45',
                 'estado' => 'required|integer',
             ]);
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
-            $userId = auth()->id();
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_ActualizarPresentacion(?,?,?,?,?)', [
-                $userId,
-                $request->id,
-                $request->presentacion,
-                $request->estado,
-                1
-            ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+            $result = DB::table('marcas')
+                ->where('id', $request->id)
+                ->update([
+                    'nombre' => $request->marca,
+                    'estado' => $request->estado,
+                    'updated_at' => now(),
+                ]);
 
-            return response()->json([
-                'success' => true,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
-
+            if ($result) {
+                return response()->json([
+                    'status' => 1,
+                    'message' => 'Marca actualizada correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'No se encontró la marca o no hubo cambios.',
+                ], 404);
+            }
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Error al actualizar la categoría: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }

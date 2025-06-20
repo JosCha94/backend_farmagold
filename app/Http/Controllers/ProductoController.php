@@ -28,25 +28,15 @@ class ProductoController extends Controller
                 )->get();
 
             return response()->json([
-                'success' => true,
+                'status' => 1,
                 'data' => $productos,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener productos: ' . $e->getMessage());
-
             return response()->json([
-                'success' => false,
-                'message' => 'Error interno del servidor.',
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -59,53 +49,53 @@ class ProductoController extends Controller
             $validator = Validator::make($request->all(), [
                 'nombre' => 'required|string|max:45',
                 'descripcion' => 'required|string|max:255',
-                'categoria' => 'required|integer',
+                'categoria' => 'required|integer|min:1',
             ]);
 
             // Si la validación falla, devolver errores
             if ($validator->fails()) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
 
-            $userId = auth()->id();
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearProductoConCategoria(?, ?, ?, ?, ?)', [
-                $userId,
-                $request->nombre,
-                $request->descripcion,
-                $request->categoria,
-                1
-            ]);
+            DB::beginTransaction();
 
-            // Obtener el mensaje del resultado
-            // $message = $result[0]->mensaje;
+            try {
+                // Insertar producto
+                $productoId = DB::table('productos')->insertGetId([
+                    'nombre' => $request->nombre,
+                    'descripcion' => $request->descripcion,
+                    'created_at' => now(),
+                ]);
+
+                // Insertar relación con categoría
+                DB::table('categorias_productos')->insert([
+                    'id_Categoria' => $request->categoria,
+                    'id_Producto' => $productoId,
+                    'created_at' => now(),
+                ]);
+
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                throw $e;
+            }
+
 
             return response()->json([
-                'status' => $result[0]->status,
-                'message' => $result[0]->mensaje,
-            ], 201);
+                'status' => 1,
+                'message' => 'Producto creado correctamente.',
+            ], 200);
 
         } catch (\Exception $e) {
             // Manejar errores de la base de datos u otros
             return response()->json([
-                'success' => false,
-                'message' => 'Error al registrar el producto.',
-                'details' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
-    }
-
-
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
     }
 
     /**
@@ -150,27 +140,11 @@ class ProductoController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
-                'message' => 'Error al editar el producto.',
-                'error' => $e->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 
     public function productsxcategory($categoria = null)
     {
@@ -186,14 +160,14 @@ class ProductoController extends Controller
         ", [$categoria]);
                 // Retornar en formato JSON
                 return response()->json([
-                    'success' => true,
+                    'status' => 1,
                     'data' => $productos,
                 ], 200);
             } catch (\Exception $e) {
                 // Manejo de errores
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Error al obtener los usuarios: ' . $e->getMessage(),
+                    'code' => $e->getCode(),
+                    'message' => $e->getMessage()
                 ], 500);
             }
         } else {

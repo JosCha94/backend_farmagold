@@ -8,21 +8,6 @@ use Illuminate\Support\Facades\Log;
 
 class CategoriasProductosController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
@@ -35,36 +20,29 @@ class CategoriasProductosController extends Controller
         ]);
         if ($validator->fails()) {
             return response()->json([
-                'success' => false,
+                'status' => 0,
                 'errors' => $validator->errors(),
             ], 422);
         }
-        $userId = auth()->id();
-        $status = null;
+
         try {
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_AsignarCategoriaProducto(?, ?, ?, ?, ?)', [
-                $userId,
-                $request->categoria,
-                $request->producto,
-                1,
-                FALSE
+
+            DB::table('categorias_productos')->insert([
+                'id_Categoria' => $request->categoria,
+                'id_Producto' => $request->producto,
+                'created_at' => now()
             ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
 
             return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+                'status' => 1,
+                'message' => 'Categoría asignada correctamente.',
+            ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Error al error la categoríaProducto: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -79,34 +57,17 @@ class CategoriasProductosController extends Controller
                 ->where('categorias_productos.id_Producto', $id)->get();
 
             return response()->json([
-                'success' => true,
+                'status' => 1,
                 'data' => $productos,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener productos: ' . $e->getMessage());
-
             return response()->json([
-                'success' => false,
-                'message' => 'Error interno del servidor.',
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
 
     /**
      * Remove the specified resource from storage.
@@ -123,31 +84,22 @@ class CategoriasProductosController extends Controller
                 'errors' => $validator->errors(),
             ], 422);
         }
-        $userId = auth()->id();
-        $status = null; // Initialize $status
-        try {
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_BorrarCategoriaProducto(?, ?, ?, ?)', [
-                $userId,
-                $request->categoria,
-                $request->producto,
-                1
-            ]);
 
-            // Obtener el mensaje del resultado
-            $status = $result[0]->status ?? -1;
-            $message = $result[0]->mensaje ?? 'Error desconocido';
+        try {
+            DB::table('categorias_productos')
+                ->where('id_Categoria', $request->categoria)
+                ->where('id_Producto', $request->producto)
+                ->delete();
 
             return response()->json([
-                'success' => $status === 1,
-                'status' => $status,
-                'message' => $message,
-            ], $status === 1 ? 200 : 400);
+                'status' => 1,
+                'message' => 'Categoría eliminada exitosamente.'
+            ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Error al eliminar la categoría: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }

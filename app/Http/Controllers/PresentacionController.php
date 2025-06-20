@@ -23,8 +23,7 @@ class PresentacionController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
-                'message' => 'Error al listar las presentaciones.',
-                'error' => $e->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -64,8 +63,7 @@ class PresentacionController extends Controller
             // Manejo de errores
             return response()->json([
                 'code' => $e->getCode(),
-                'message' => 'Error al crear la presentacion.',
-                'error' => $e->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -82,7 +80,7 @@ class PresentacionController extends Controller
             ]);
             if ($validator->fails()) {
                 return response()->json([
-                    'stsatus' => 0,
+                    'status' => 0,
                     'errors' => $validator->errors(),
                 ], 422);
             }
@@ -109,8 +107,7 @@ class PresentacionController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
-                'message' => 'Error al editar la presentacion.',
-                'error' => $e->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }
