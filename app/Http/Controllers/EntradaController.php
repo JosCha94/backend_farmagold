@@ -29,8 +29,6 @@ class EntradaController extends Controller
                 'data' => $productos,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error al obtener las entradas: ' . $e->getMessage());
-
             return response()->json([
                 'success' => false,
                 'message' => 'Error interno del servidor.',

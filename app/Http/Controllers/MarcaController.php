@@ -33,28 +33,27 @@ class MarcaController extends Controller
      */
     public function store(Request $request)
     {
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make($request->all(), [
+            'marca' => 'required|string|max:45',
+        ]);
+
+        // Si la validación falla, devolver errores
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
         try {
-
-            // Validar los datos de entrada usando Validator
-            $validator = Validator::make($request->all(), [
-                'marca' => 'required|string|max:45',
-            ]);
-
-            // Si la validación falla, devolver errores
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
             DB::table('marcas')->insert([
                 'nombre' => $request->marca,
                 'created_at' => now(),
             ]);
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Marca creada exitosamente.'
             ], 200);
 
@@ -71,18 +70,18 @@ class MarcaController extends Controller
      */
     public function edit(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'marca' => 'required|string|max:45',
+            'estado' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
         try {
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|integer',
-                'marca' => 'required|string|max:45',
-                'estado' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
 
             $result = DB::table('marcas')
                 ->where('id', $request->id)
@@ -94,12 +93,12 @@ class MarcaController extends Controller
 
             if ($result) {
                 return response()->json([
-                    'status' => 1,
+                    'success' => true,
                     'message' => 'Marca actualizada correctamente.',
                 ], 200);
             } else {
                 return response()->json([
-                    'status' => 0,
+                    'success' => false,
                     'message' => 'No se encontró la marca o no hubo cambios.',
                 ], 404);
             }

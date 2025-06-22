@@ -24,8 +24,8 @@ class LoteController extends Controller
         } catch (\Exception $e) {
             // Manejo de errores
             return response()->json([
-                'success' => false,
-                'message' => 'Error al obtener las categorías: ' . $e->getMessage(),
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -90,14 +90,6 @@ class LoteController extends Controller
     {
         if ($producto) {
             try {
-                // Obtener los lotes para el producto específico
-                // $lotes = DB::select("
-                //     SELECT lotes.*
-                //     FROM lotes
-                //     INNER JOIN productos ON lotes.id_Producto = productos.id
-                //     WHERE productos.id  = ?
-                // ", [$producto]);
-
                 $lotes = DB::select("
                 SELECT l.id,
                 l.descripcion,
@@ -127,8 +119,8 @@ class LoteController extends Controller
             } catch (\Exception $e) {
                 // Manejo de errores
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Error al obtener los lotes: ' . $e->getMessage(),
+                    'code' => $e->getCode(),
+                    'message' => $e->getMessage()
                 ], 500);
             }
         } else {

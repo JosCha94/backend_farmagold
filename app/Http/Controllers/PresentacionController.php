@@ -17,7 +17,7 @@ class PresentacionController extends Controller
             $presentaciones = DB::table('presentaciones')->select('id', 'nombre', 'estado')->get();
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'data' => $presentaciones,
             ], 200);
         } catch (\Exception $e) {
@@ -33,29 +33,26 @@ class PresentacionController extends Controller
      */
     public function store(Request $request)
     {
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make($request->all(), [
+            'presentacion' => 'required|string|max:45',
+        ]);
 
+        // Si la validación falla, devolver errores
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
         try {
-
-            // Validar los datos de entrada usando Validator
-            $validator = Validator::make($request->all(), [
-                'presentacion' => 'required|string|max:45',
-            ]);
-
-            // Si la validación falla, devolver errores
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
             DB::table('presentaciones')->insert([
                 'nombre' => $request->presentacion,
                 'created_at' => now(),
             ]);
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Presentación creada exitosamente.'
             ], 200);
 
@@ -72,18 +69,19 @@ class PresentacionController extends Controller
      */
     public function edit(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'presentacion' => 'required|string|max:45',
+            'estado' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
         try {
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|integer',
-                'presentacion' => 'required|string|max:45',
-                'estado' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
 
             $result = DB::table('presentaciones')
                 ->where('id', $request->id)
@@ -95,12 +93,12 @@ class PresentacionController extends Controller
 
             if ($result) {
                 return response()->json([
-                    'status' => 1,
+                    'success' => true,
                     'message' => 'Presentación actualizada correctamente.',
                 ], 200);
             } else {
                 return response()->json([
-                    'status' => 0,
+                    'success' => false,
                     'message' => 'No se encontró la presentacion o no hubo cambios.',
                 ], 404);
             }

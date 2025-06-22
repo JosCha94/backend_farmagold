@@ -21,7 +21,7 @@ class CategoriaController extends Controller
 
             // Retornar en formato JSON
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'data' => $categories,
             ], 200);
         } catch (\Exception $e) {
@@ -39,21 +39,21 @@ class CategoriaController extends Controller
     public function store(Request $request)
     {
 
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make($request->all(), [
+            'categoria' => 'required|string|max:45',
+        ]);
+
+        // Si la validación falla, devolver errores
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+
         try {
-
-            // Validar los datos de entrada usando Validator
-            $validator = Validator::make($request->all(), [
-                'categoria' => 'required|string|max:45',
-            ]);
-
-            // Si la validación falla, devolver errores
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
 
             DB::table('categorias')->insert([
                 'nombre' => $request->categoria,
@@ -62,7 +62,7 @@ class CategoriaController extends Controller
 
             // Retornar respuesta exitosa
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Categoría creada exitosamente.'
             ], 200);
 
@@ -79,19 +79,19 @@ class CategoriaController extends Controller
      */
     public function edit(Request $request)
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|integer',
-                'categoria' => 'required|string|max:45',
-                'estado' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'categoria' => 'required|string|max:45',
+            'estado' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
 
+        try {
             $result = DB::table('categorias')
                 ->where('id', $request->id)
                 ->update([
@@ -104,12 +104,12 @@ class CategoriaController extends Controller
 
             if ($result) {
                 return response()->json([
-                    'status' => 1,
+                    'success' => true,
                     'message' => 'Categoría actualizada correctamente.',
                 ], 200);
             } else {
                 return response()->json([
-                    'status' => 0,
+                    'success' => false,
                     'message' => 'No se encontró la categoría o no hubo cambios.',
                 ], 404);
             }

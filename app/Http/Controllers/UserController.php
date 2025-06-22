@@ -35,19 +35,19 @@ class UserController extends Controller
      */
     public function storeUser(Request $request)
     {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'rol' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
         try {
-            // Validar los datos de entrada
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255',
-                'email' => 'required|string|email|max:255|unique:users',
-                'password' => 'required|string|min:8',
-                'rol' => 'required|integer',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
@@ -74,22 +74,22 @@ class UserController extends Controller
 
     public function storeClient(Request $request)
     {
+        // Validar los datos de entrada
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'email' => 'required|string|email|max:255',
+            'password' => 'required|string|min:8',
+            'ruc' => 'required|numeric|digits:11',
+            'razon_social' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+            'nombre_comercial' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+            'direccion' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
         try {
-            // Validar los datos de entrada
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
-                'email' => 'required|string|email|max:255',
-                'password' => 'required|string|min:8',
-                'ruc' => 'required|numeric|digits:11',
-                'razon_social' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
-                'nombre_comercial' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
-                'direccion' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
@@ -138,21 +138,12 @@ class UserController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Request $request)
     {
-        $userId = auth()->id();
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request)
-    {
-        // Validar el nuevo nombre
+        // Validar los datos
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'estado' => 'required|integer',
@@ -163,19 +154,80 @@ class UserController extends Controller
         }
 
         try {
+            $userId = auth()->id(); // Asume que el middleware jwt.auth ya autenticó al usuario
+
+            // Ejecutar el update con Query Builder
+            $updated = DB::table('users')
+                ->where('id', $userId)
+                ->update([
+                    'name' => $request->name,
+                    'estado' => $request->estado,
+                    'updated_at' => now()
+                ]);
+
+            if ($updated) {
+                return response()->json([
+                    'message' => 'Usuario actualizado con éxito',
+                ], 200);
+            } else {
+                return response()->json([
+                    'message' => 'No se realizaron cambios o no se encontró el usuario'
+                ], 404);
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|string|min:8',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
             // Obtener el usuario autenticado
-            $user = auth()->user();
+            $userId = auth()->id();
 
-            // Actualizar el nombre del usuario
-            $user->name = $request->name;
-            $user->estado = $request->estado;
+            $result = DB::table('users')
+                ->where('id', $userId)
+                ->update([
+                    'password' => bcrypt($request->password),
+                    'updated_at' => now(),
+                ]);
 
-            $user->save();
+            if ($result) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Contraseña actualizada correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se encontró el usuario o no hubo cambios.',
+                ], 404);
+            }
 
-            return response()->json(['user' => $user, 'message' => 'Nombre actualizado con éxito'], 200);
-
-        } catch (JWTException $exception) {
-            return response()->json(['message' => 'Error de autenticación'], 500);
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -186,24 +238,36 @@ class UserController extends Controller
     {
         try {
             // Obtener el usuario autenticado
-            $user = auth()->user();
+            $userId = auth()->id();
 
-            if ($user->estado === 0) {
-                return response()->json(['message' => 'El usuario ya está desactivado'], 400);
-            }
+            DB::transaction(function () use ($userId) {
+                DB::table('users')
+                    ->where('id', $userId)
+                    ->update([
+                        'estado' => 0,
+                        'updated_at' => now(),
+                    ]);
 
-            // Actualizar el estado del usuario
-            $user->estado = 0;
+                DB::table('usuarios_roles')
+                    ->where('id_Usuario', $userId)
+                    ->update([
+                        'estado' => 0,
+                        'updated_at' => now(),
+                    ]);
+            });
 
-            $user->save();
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario desactivado con éxito'
+            ], 200);
 
-            return response()->json(['user' => $user, 'message' => 'User desactivado con éxito'], 200);
-
-        } catch (JWTException $exception) {
-            return response()->json(['message' => 'Error de autenticación'], 500);
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
-
 
     public function loginUser(Request $request)
     {
@@ -262,9 +326,16 @@ class UserController extends Controller
                 // 'name' => $user->name,            // Nombre (opcional, para no hacer consultas)
                 // 'email' => $user->email           // Email (opcional, para no hacer consultas)
             ];
+            $userModel = new User();
+            $userModel->id = $user->id;
+            $userModel->email = $user->email;
+            $userModel->name = $user->name;
+            $userModel->exists = true;
 
             // Generar el token JWT CON los claims personalizados
-            $token = auth('api')->claims($customClaims)->login(User::find($user->id));
+            // $token = auth('api')->claims($customClaims)->login(User::find($user->id));
+            $token = auth('api')->claims($customClaims)->login($userModel);
+
 
             if (!$token) {
                 return response()->json([
@@ -305,72 +376,7 @@ class UserController extends Controller
         }
     }
 
-    public function loginClient(Request $request)
-    {
-        try {
-            // Validar los datos de entrada
-            $credentials = $request->only(['email', 'password']);
-
-            if (empty($credentials['email']) || empty($credentials['password'])) {
-                return response()->json(['message' => 'Email and password are required'], 400);
-            }
-
-            $email = $credentials['email'];
-            $password = $credentials['password'];
-            $rol_id = '1,2'; // ID del rol "cliente"
-
-            // Llamar al procedimiento almacenado para obtener el usuario
-            $user = DB::select('CALL SP_GetUserAutorizado(?, ?)', [$email, $rol_id]);
-
-            // Verificar si se encontró un usuario
-            if (empty($user)) {
-                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
-            }
-
-            $user = $user[0]; // Tomar el primer (y único) resultado del SP
-
-            // Comparar la contraseña proporcionada con el hash almacenado
-            if (!Hash::check($password, $user->password)) {
-                return response()->json(['message' => 'Unauthorized or invalid credentials'], 401);
-            }
-
-            // Generar el token JWT
-            if (!$token = auth('api')->login(User::find($user->id))) {
-                return response()->json(['message' => 'Unable to generate token'], 500);
-            }
-
-            $cookie = cookie(
-
-                'mi_cookie',
-                $token,
-                config('jwt.ttl'), // minutos
-                '/',
-                'localhost', // Dominio
-                config('app.env') === 'production',     // true en producción, false en desarrollo si no usas HTTPS
-                true,         // HttpOnly
-                false,
-                'Lax'// Default a Lax para mayor seguridad, ver CORS abajo para compatibilidad
-            );
-
-            // Retornar la respuesta con la cookie
-            return response()->json([
-                'message' => 'Login successful',
-                'user' => [
-                    'name' => $user->name,
-                    'email' => $user->email,
-                ]
-            ])->withCookie($cookie);
-
-        } catch (\Exception $e) {
-            // Manejo de errores y excepciones
-            return response()->json([
-                'message' => 'An error occurred during login',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-    public function logout(Request $request)
+    public function logoutUsr(Request $request)
     {
         try {
             // Invalidar el token actual

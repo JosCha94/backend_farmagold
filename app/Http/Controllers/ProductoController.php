@@ -28,7 +28,7 @@ class ProductoController extends Controller
                 )->get();
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'data' => $productos,
             ], 200);
         } catch (\Exception $e) {
@@ -44,21 +44,22 @@ class ProductoController extends Controller
      */
     public function store(Request $request)
     {
-        try {
-            // Validar los datos de entrada usando Validator
-            $validator = Validator::make($request->all(), [
-                'nombre' => 'required|string|max:45',
-                'descripcion' => 'required|string|max:255',
-                'categoria' => 'required|integer|min:1',
-            ]);
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make($request->all(), [
+            'nombre' => 'required|string|max:45',
+            'descripcion' => 'required|string|max:255',
+            'categoria' => 'required|integer|min:1',
+        ]);
 
-            // Si la validación falla, devolver errores
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
+        // Si la validación falla, devolver errores
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
 
             DB::beginTransaction();
 
@@ -85,7 +86,7 @@ class ProductoController extends Controller
 
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Producto creado correctamente.',
             ], 200);
 
@@ -103,20 +104,20 @@ class ProductoController extends Controller
      */
     public function edit(Request $request)
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|integer',
-                'producto' => 'required|string|max:45',
-                'descripcion' => 'required|string|max:255',
-                'estado' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 0,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'producto' => 'required|string|max:45',
+            'descripcion' => 'required|string|max:255',
+            'estado' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
 
+        try {
             $result = DB::table('productos')
                 ->where('id', $request->id)
                 ->update([
@@ -128,12 +129,12 @@ class ProductoController extends Controller
 
             if ($result) {
                 return response()->json([
-                    'status' => 1,
+                    'success' => true,
                     'message' => 'Producto actualizado correctamente.',
                 ], 200);
             } else {
                 return response()->json([
-                    'status' => 0,
+                    'success' => false,
                     'message' => 'No se encontró la producto o no hubo cambios.',
                 ], 404);
             }
@@ -160,7 +161,7 @@ class ProductoController extends Controller
         ", [$categoria]);
                 // Retornar en formato JSON
                 return response()->json([
-                    'status' => 1,
+                    'success' => true,
                     'data' => $productos,
                 ], 200);
             } catch (\Exception $e) {

@@ -20,7 +20,7 @@ class CategoriasProductosController extends Controller
         ]);
         if ($validator->fails()) {
             return response()->json([
-                'status' => 0,
+                'success' => false,
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -35,7 +35,7 @@ class CategoriasProductosController extends Controller
 
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Categoría asignada correctamente.',
             ], 200);
 
@@ -57,7 +57,7 @@ class CategoriasProductosController extends Controller
                 ->where('categorias_productos.id_Producto', $id)->get();
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'data' => $productos,
             ], 200);
         } catch (\Exception $e) {
@@ -92,7 +92,7 @@ class CategoriasProductosController extends Controller
                 ->delete();
 
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'Categoría eliminada exitosamente.'
             ], 200);
 
