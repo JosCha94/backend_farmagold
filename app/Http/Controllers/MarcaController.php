@@ -47,6 +47,7 @@ class MarcaController extends Controller
         }
 
         try {
+            DB::statement('SET @user_id = ?', [auth()->id()]);
             DB::table('marcas')->insert([
                 'nombre' => $request->marca,
                 'created_at' => now(),
@@ -82,7 +83,7 @@ class MarcaController extends Controller
             ], 422);
         }
         try {
-
+            DB::statement('SET @user_id = ?', [auth()->id()]);
             $result = DB::table('marcas')
                 ->where('id', $request->id)
                 ->update([

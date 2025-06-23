@@ -46,6 +46,7 @@ class PresentacionController extends Controller
             ], 422);
         }
         try {
+            DB::statement('SET @user_id = ?', [auth()->id()]);
             DB::table('presentaciones')->insert([
                 'nombre' => $request->presentacion,
                 'created_at' => now(),
@@ -82,7 +83,7 @@ class PresentacionController extends Controller
         }
 
         try {
-
+            DB::statement('SET @user_id = ?', [auth()->id()]);
             $result = DB::table('presentaciones')
                 ->where('id', $request->id)
                 ->update([

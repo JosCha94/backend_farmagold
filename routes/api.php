@@ -27,10 +27,10 @@ Route::group(
 
         // ---------- CATEGORIAS PRODUCTOS ---------------
     
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete', [CategoriaController::class, 'destroy']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/asignar', [CategoriaController::class, 'create']);
-
+        // Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
+        // Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete', [CategoriaController::class, 'destroy']);
+        // Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/asignar', [CategoriaController::class, 'create']);
+    
     }
 );
 
@@ -142,8 +142,7 @@ Route::group(
         'prefix' => 'pages'
     ],
     function () {
-        // Route::middleware('auth:api')->post('/register', [PaginaController::class, 'store']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/register', [PaginaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/register', [PaginaController::class, 'store']);
         Route::get('/show/{page}', [PaginaController::class, 'show']);
     }
 );
