@@ -90,9 +90,11 @@ class PaginaController extends Controller
             $result = DB::select($query, $pages);
 
             return response()->json($result);
-
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
