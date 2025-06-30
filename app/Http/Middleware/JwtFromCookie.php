@@ -20,7 +20,7 @@ class JwtFromCookie
         } else {
             // Log::info('No se encontró cookie o ya hay Authorization header.');
 
-            return response()->json(['message' => 'o se ha proporcionado un token de autenticación válido (cookie ausente).'], 401);
+            return response()->json(['message' => 'No se encontró cookie o no se ha proporcionado un token de autenticación válido.'], 401);
         }
 
 

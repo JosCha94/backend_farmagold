@@ -5,7 +5,10 @@ use App\Services\LoteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
-use App\Mail\ContactMail;
+use App\Mail\RepartidorMail;
+use App\Pdf\Boleta;
+use App\Mail\CompraMail;
+
 class LoteController extends Controller
 {
     /**
@@ -31,13 +34,7 @@ class LoteController extends Controller
     }
 
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -47,42 +44,6 @@ class LoteController extends Controller
     public function __construct(LoteService $loteService)
     {
         $this->loteService = $loteService;
-    }
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 
 
@@ -94,6 +55,7 @@ class LoteController extends Controller
                 SELECT l.id,
                 l.descripcion,
                 l.stock,
+                l.lote,
                 l.vencimiento,
                 l.precio_venta,
                 l.id_Presentacion,
@@ -184,8 +146,8 @@ class LoteController extends Controller
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
-            'lotes' => 'required|array',  // Cambié la validación a 'array'
-            'lotes.*.lote' => 'required|integer',  // Validación para cada propiedad dentro de los objetos en el array
+            'lotes' => 'required|array',
+            'lotes.*.lote' => 'required|integer',
             'lotes.*.cantidad' => 'required|integer',
             'envio' => 'required|array',
             'envio.direccion' => 'required|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
@@ -201,40 +163,92 @@ class LoteController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
+
         $userId = auth()->id();
+
         try {
-            // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_RegistroCompraLote(?, ?, ?, ?)', [
+
+            $result = DB::select('CALL SP_RegistrarPedido(?, ?)', [
                 $userId,
-                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+                json_encode($request->lotes),
+            ]);
+
+            $pedido_id = $result[0]->pedido_id ?? null;
+            $status = $result[0]->status ?? 0;
+            $message = $result[0]->mensaje ?? 'Sin mensaje';
+            $correo = $result[0]->correo ?? null;
+            $cliente = $result[0]->razon_social ?? null;
+
+
+            if ($status != 1 || !$pedido_id) {
+                return response()->json(['message' => $message, 'status' => 'error'], 400);
+            }
+
+            // // COMPLETAR CON ENVÍO Y PAGO
+            $result2 = DB::select('CALL SP_CompletarPedidoDatos(?, ?, ?)', [
+                $pedido_id,
                 json_encode($request->envio),
                 json_encode($request->pago),
             ]);
 
-            // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-            $status = $result[0]->status;
+            $status2 = $result2[0]->status ?? 0;
+            $currier_name = $result2[0]->currier_name ?? null;
+            $currier_email = $result2[0]->currier_email ?? null;
 
-            // Solo envía el correo si status es 1 (éxito)
-            if ($status == 1) {
-                $data = [
-                    "email" => $result[0]->currier_email,
-                    "nombre" => $result[0]->currier_name
-                ];
-
-                \Mail::to($result[0]->currier_email)->send(new ContactMail($data));
+            if ($status2 != 1) {
+                return response()->json(['message' => 'Error al completar datos del pedido', 'status' => 'error'], 500);
             }
 
+            // LIBERAR STOCK
+            $result3 = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
+                $userId,
+                json_encode($request->lotes),
+                1
+            ]);
+
+            $liberadoMessage = $result3[0]->mensaje ?? 'Stock liberado';
+
+            // ENVÍO DE CORREO
+            if ($currier_email && $currier_name) {
+                $data = [
+                    'pedido_id' => $pedido_id,
+                    'nombre' => $currier_name,
+                    'direccion' => $request->envio['direccion'] ?? '',
+                    'cliente' => $cliente,
+                ];
+                \Mail::to($currier_email)->send(new RepartidorMail($data));
+            }
+
+            $boleta = new Boleta();
+            $pdf = $boleta->generarBoleta($result);
+            // --- Contenido del PDF para el adjunto del correo ---
+            $pdfContentForAttachment = $pdf->output();
+            $pdfContentForAttachment = $pdf->output();
+            // --- Datos para el correo electrónico (¡Incluimos la URL aquí!) ---
+            $dataForEmail = [
+                'nombre' => $cliente,
+                'pedido_id' => $pedido_id,
+            ];
+
+            $recipientEmail = $correo;
+            $attachmentFileName = 'Boleta_Pedido_' . $pedido_id . '.pdf';
+
+            // try {
+            \Mail::to($recipientEmail)->send(new CompraMail($dataForEmail, $pdfContentForAttachment, $attachmentFileName));
+
             return response()->json([
-                'message' => $message,
-                'status' => 'success'
+                'message' => 'Compra registrada correctamente.',
+                'status' => 'success',
             ], 201);
 
         } catch (\Exception $e) {
-            // Capturar cualquier excepción y devolver un mensaje de error
-            return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
+            return response()->json([
+                'error' => 'Ocurrió un error al registrar la compra.',
+                'details' => $e->getMessage()
+            ], 500);
         }
     }
+
 
     public function reservaLote(Request $request)
     {
@@ -258,17 +272,26 @@ class LoteController extends Controller
 
             // Obtener el mensaje del resultado
             $message = $result[0]->mensaje;
+            $status = $result[0]->status;
+            $monto = $result[0]->monto ?? 0;
+
 
             return response()->json([
                 'message' => $message,
-                'status' => 'success'
+                'status' => $status,
+                'monto' => $monto
+
             ], 201);
 
         } catch (\Exception $e) {
-            // Capturar cualquier excepción y devolver un mensaje de error
-            return response()->json(['error' => 'Ocurrió un error al registrar la compra.', 'details' => $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
+
+    // ------ NO SE USA ESTA FUNCION PERO SI SE ESA USANDO EL SP --------------
     public function LiberarStock(Request $request)
     {
         // Validar los datos de entrada
