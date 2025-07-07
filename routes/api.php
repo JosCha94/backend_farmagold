@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\EntradaController;
+use App\Http\Controllers\PedidosController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductoController;
@@ -26,11 +27,11 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [CategoriaController::class, 'edit']);
 
         // ---------- CATEGORIAS PRODUCTOS ---------------
-    
+
         // Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
         // Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete', [CategoriaController::class, 'destroy']);
         // Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/asignar', [CategoriaController::class, 'create']);
-    
+
     }
 );
 
@@ -87,9 +88,10 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/ver', [UserController::class, 'show']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->patch('/edit_usr', [UserController::class, 'edit']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->patch('/update_pass', [UserController::class, 'update']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/delete_usr', [UserController::class, 'destroy']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/cliente', [UserController::class, 'client']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/edit_usr', [UserController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/update_pass', [UserController::class, 'update']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete_usr', [UserController::class, 'destroy']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/register', [UserController::class, 'storeUser']);
         Route::post('/register_client', [UserController::class, 'storeClient']);
         Route::post('/login', [UserController::class, 'loginUser']);
@@ -159,3 +161,6 @@ Route::post('/send-repartidor-email', [CorreoController::class, 'RecartidorEmail
 
 
 Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/entrada', [EntradaController::class, 'index']);
+
+
+Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar-pedidos', [PedidosController::class, 'index']);

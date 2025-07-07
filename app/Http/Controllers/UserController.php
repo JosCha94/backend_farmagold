@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 use App\Models\User;
-use App\Models\UserRol;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -17,9 +16,24 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function client()
     {
-        //
+        try {
+            $userId = auth()->id();
+            $result = DB::select(
+                'SELECT clientes.ruc, clientes.razon_social, clientes.direccion
+             FROM clientes
+             JOIN users on clientes.id_Usuario = users.id
+             WHERE users.id = ?',
+                [$userId]
+            );
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -37,8 +51,10 @@ class UserController extends Controller
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'name' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'lastname_p' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'lastname_m' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'email' => 'required|string|email|max:45|unique:users',
             'password' => 'required|string|min:8',
             'rol' => 'required|integer',
         ]);
@@ -49,8 +65,10 @@ class UserController extends Controller
 
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
+                $request->lastname_p,
+                $request->lastname_m,
                 $request->email,
                 bcrypt($request->password), // Encriptar contraseña
                 $request->rol,
@@ -68,7 +86,10 @@ class UserController extends Controller
                 'message' => $message
             ], 201);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -76,8 +97,10 @@ class UserController extends Controller
     {
         // Validar los datos de entrada
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
-            'email' => 'required|string|email|max:255',
+            'name' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'lastname_p' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'lastname_m' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'email' => 'required|string|email|max:45',
             'password' => 'required|string|min:8',
             'ruc' => 'required|numeric|digits:11',
             'razon_social' => 'required|string|max:45|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,\-\s]+$/',
@@ -91,8 +114,10 @@ class UserController extends Controller
 
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
+                $request->lastname_p,
+                $request->lastname_m,
                 $request->email,
                 bcrypt($request->password), // Encriptar contraseña
                 2,
@@ -110,7 +135,10 @@ class UserController extends Controller
                 'message' => $result[0]->mensaje
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -123,19 +151,21 @@ class UserController extends Controller
 
             $userId = auth()->id();
             $result = DB::select(
-                'SELECT users.id, users.name, users.email, users.password,
-           GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
+                'SELECT users.id, users.name, users.last_name_p, users.last_name_m, users.email, GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
              FROM users
              INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
              WHERE users.id = ?
                AND users.estado = 1
                AND usuarios_roles.estado = 1
-             GROUP BY users.id, users.name, users.email, users.password',
+             GROUP BY users.id, users.name, users.email',
                 [$userId]
             );
             return response()->json($result);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
     /**
@@ -143,26 +173,29 @@ class UserController extends Controller
      */
     public function edit(Request $request)
     {
-        // Validar los datos
+        // Obtener el usuario autenticado
+        $userId = auth()->id();
+
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'estado' => 'required|integer',
+            // 'name' => 'required|string|max:45',
+            'email' => "required|string|email|max:45",
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
         try {
-            $userId = auth()->id(); // Asume que el middleware jwt.auth ya autenticó al usuario
 
-            // Ejecutar el update con Query Builder
             $updated = DB::table('users')
                 ->where('id', $userId)
                 ->update([
-                    'name' => $request->name,
-                    'estado' => $request->estado,
-                    'updated_at' => now()
+                    // 'name' => $request->name,
+                    'email' => $request->email,
+                    'updated_at' => now(),
                 ]);
 
             if ($updated) {
@@ -186,11 +219,12 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
+
     public function update(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
-            'password' => 'required|string|min:8',
+            'old_password' => 'required|string|max:255',
+            'new_password' => 'required|string|min:8|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -201,13 +235,36 @@ class UserController extends Controller
         }
 
         try {
-            // Obtener el usuario autenticado
+            $old = $request->old_password;
+            $new = $request->new_password;
+
             $userId = auth()->id();
+
+            $userResult = DB::select(
+                'SELECT password FROM users WHERE id = ? AND estado = 1',
+                [$userId]
+            );
+
+            if (empty($userResult)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sesión no autorizada o credenciales inválidas',
+                ], 401);
+            }
+
+            $user = $userResult[0];
+
+            if (!Hash::check($old, $user->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Contraseña actual incorrecta',
+                ], 401);
+            }
 
             $result = DB::table('users')
                 ->where('id', $userId)
                 ->update([
-                    'password' => bcrypt($request->password),
+                    'password' => bcrypt($new),
                     'updated_at' => now(),
                 ]);
 
@@ -226,7 +283,7 @@ class UserController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -277,7 +334,7 @@ class UserController extends Controller
 
             if (empty($credentials['email']) || empty($credentials['password'])) {
                 return response()->json([
-                    'status' => 401,
+                    'success' => false,
                     'message' => 'Email y contraseña son requeridos',
                 ], 401);
             }
@@ -287,7 +344,7 @@ class UserController extends Controller
 
 
             $userResult = DB::select(
-                'SELECT users.id, users.name, users.email, users.password,
+                'SELECT users.id, users.name, users.last_name_p, users.last_name_m, users.email, users.password,
                     GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
              FROM users
              INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
@@ -301,7 +358,7 @@ class UserController extends Controller
             // Verificar si se encontró un usuario
             if (empty($userResult)) {
                 return response()->json([
-                    'status' => 401,
+                    'success' => false,
                     'message' => 'Sesión no autorizada o credenciales inválidas',
                 ], 401);
             }
@@ -311,7 +368,7 @@ class UserController extends Controller
             // Comparar la contraseña proporcionada con el hash almacenado
             if (!Hash::check($password, $user->password)) {
                 return response()->json([
-                    'status' => 401,
+                    'success' => false,
                     'message' => 'Sesión no autorizada o credenciales inválidas',
                 ], 401);
             }
@@ -339,7 +396,7 @@ class UserController extends Controller
 
             if (!$token) {
                 return response()->json([
-                    'status' => 500,
+                    'success' => false,
                     'message' => 'No se puede generar el token',
                 ], 500);
             }
@@ -361,7 +418,7 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Login successful',
                 'user' => [
-                    'name' => $user->name,
+                    'name' => $user->name . ' ' . $user->last_name_p . ' ' . $user->last_name_m,
                     'email' => $user->email,
                     'roles' => explode(',', $user->roles)
                 ]
@@ -387,10 +444,10 @@ class UserController extends Controller
 
             return response()->json(['message' => 'Logout correcto'], 200)->withCookie($cookie);
 
-        } catch (JWTException $exception) {
+        } catch (JWTException $e) {
             return response()->json([
-                'message' => 'Error al cerrar sesión',
-                'error' => $exception->getMessage() // Devuelve el mensaje del error (útil para debug)
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
             ], 500);
         }
     }
