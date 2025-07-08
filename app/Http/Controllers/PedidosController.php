@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class PedidosController extends Controller
 {
@@ -58,7 +59,59 @@ class PedidosController extends Controller
      */
     public function show(string $id)
     {
-        //
+        // Validar los datos de entrada usando Validator
+        $validator = Validator::make(['id' => $id], [
+            'id' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        try {
+            $result = DB::select(
+                'SELECT
+                p.nombre as producto,
+                m.nombre as marca,
+                pr.nombre as presentacion,
+                dp.cantidad,
+                l.lote,
+                dp.precio_unitario,
+                dp.subtotal,
+                pe.precio_total
+
+            FROM
+                pedidos pe
+            JOIN
+                detalle_pedidos dp ON pe.id = dp.id_Pedido
+            JOIN
+                lotes l ON dp.id_Lote = l.id
+            JOIN
+                productos p ON l.id_Producto = p.id
+            JOIN
+                marcas m ON l.id_marca = m.id
+            JOIN
+                presentaciones pr ON l.id_Presentacion = pr.id
+            WHERE
+                pe.id = ?;',
+                [$id]
+            );
+
+            // Retornar en formato JSON
+            return response()->json([
+                'success' => true,
+                'data' => $result,
+            ], 200);
+
+        } catch (\Exception $e) {
+            // Manejo de errores
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

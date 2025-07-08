@@ -26,12 +26,6 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [CategoriaController::class, 'store']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [CategoriaController::class, 'edit']);
 
-        // ---------- CATEGORIAS PRODUCTOS ---------------
-
-        // Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listarCategoriaProducto/{id}', [CategoriaController::class, 'show']);
-        // Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete', [CategoriaController::class, 'destroy']);
-        // Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/asignar', [CategoriaController::class, 'create']);
-
     }
 );
 
@@ -150,17 +144,35 @@ Route::group(
 );
 
 
-Route::post('/liberarStock', [LoteController::class, 'LiberarStock']);
+//------------ STRIPE ---------------
 
+Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/create-payment-intent', [StripeController::class, 'StripePaymentIntent']);
 
-Route::post('/create-payment-intent', [StripeController::class, 'StripePaymentIntent']);
-
-
-Route::post('/send-email', [CorreoController::class, 'sendTestEmail']);
-Route::post('/send-repartidor-email', [CorreoController::class, 'RecartidorEmail']);
-
+//------------ ENTRADAS ---------------
 
 Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/entrada', [EntradaController::class, 'index']);
 
 
-Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar-pedidos', [PedidosController::class, 'index']);
+//------------ PEDIDOS ---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'pedidos'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PedidosController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/ver/{id}', [PedidosController::class, 'show']);
+
+    }
+);
+
+
+
+
+// ------------- PRUEBAS ----------------
+
+Route::post('/liberarStock', [LoteController::class, 'LiberarStock']);
+
+Route::post('/send-email', [CorreoController::class, 'sendTestEmail']);
+Route::post('/send-repartidor-email', [CorreoController::class, 'RecartidorEmail']);

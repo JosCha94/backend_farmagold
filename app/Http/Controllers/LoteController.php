@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Mail\RepartidorMail;
 use App\Pdf\Boleta;
 use App\Mail\CompraMail;
+use Illuminate\Support\Facades\Log;
 
 class LoteController extends Controller
 {
@@ -168,10 +169,37 @@ class LoteController extends Controller
 
         try {
 
-            $result = DB::select('CALL SP_RegistrarPedido(?, ?)', [
-                $userId,
-                json_encode($request->lotes),
-            ]);
+            $maxReintentos = 3;
+            $intentos = 0;
+            $pedidoExitoso = false;
+            $result = null;
+
+            do {
+                $intentos++;
+
+                $result = DB::select('CALL SP_RegistrarPedido(?, ?)', [
+                    $userId,
+                    json_encode($request->lotes),
+                ]);
+
+                $pedido_id = $result[0]->pedido_id ?? null;
+                $status = $result[0]->status ?? 0;
+                $message = $result[0]->mensaje ?? 'Sin mensaje';
+
+                if ($status == 1 && $pedido_id) {
+                    $pedidoExitoso = true;
+                } else {
+                    Log::warning("Intento $intentos fallido en SP_RegistrarPedido: $message");
+                }
+
+            } while (!$pedidoExitoso && $intentos < $maxReintentos);
+
+            if (!$pedidoExitoso) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No se pudo registrar el pedido. Intenta nuevamente más tarde.',
+                ], 500);
+            }
 
             $pedido_id = $result[0]->pedido_id ?? null;
             $status = $result[0]->status ?? 0;
@@ -179,32 +207,79 @@ class LoteController extends Controller
             $correo = $result[0]->correo ?? null;
             $cliente = $result[0]->razon_social ?? null;
 
-
-            if ($status != 1 || !$pedido_id) {
-                return response()->json(['message' => $message, 'status' => 'error'], 400);
-            }
+            // ---------------------------------------------------------------------------------
 
             // // COMPLETAR CON ENVÍO Y PAGO
-            $result2 = DB::select('CALL SP_CompletarPedidoDatos(?, ?, ?)', [
-                $pedido_id,
-                json_encode($request->envio),
-                json_encode($request->pago),
-            ]);
+            $maxReintentos = 3;
+            $intentos = 0;
+            $exito = false;
 
-            $status2 = $result2[0]->status ?? 0;
+            do {
+                $intentos++;
+
+                $result2 = DB::select('CALL SP_CompletarPedidoDatos(?, ?, ?)', [
+                    $pedido_id,
+                    json_encode($request->envio),
+                    json_encode($request->pago),
+                ]);
+
+                // MySQL siempre devuelve un array de objetos, así que accedemos al primero
+                $response = $result2[0];
+
+                if ($response->status == 1) {
+                    $exito = true;
+                } else {
+                    // Puedes loguear el mensaje o mostrarlo
+                    Log::warning("Intento $intentos fallido: {$response->mensaje}");
+                }
+
+            } while (!$exito && $intentos < $maxReintentos);
+
+            if (!$exito) {
+                // Ya falló 3 veces, puedes manejarlo como error crítico
+                return response()->json([
+                    'status' => 0,
+                    'mensaje' => "No se pudo completar el pedido. Intenta nuevamente más tarde.",
+                ], 500);
+            }
+
             $currier_name = $result2[0]->currier_name ?? null;
             $currier_email = $result2[0]->currier_email ?? null;
 
-            if ($status2 != 1) {
-                return response()->json(['message' => 'Error al completar datos del pedido', 'status' => 'error'], 500);
-            }
+            // ------------------------------------------------------------------------------------------
 
             // LIBERAR STOCK
-            $result3 = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
-                $userId,
-                json_encode($request->lotes),
-                1
-            ]);
+            $maxReintentosLiberar = 3;
+            $intentosLiberar = 0;
+            $liberacionExitosa = false;
+            $result3 = null;
+
+            do {
+                $intentosLiberar++;
+
+                $result3 = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
+                    $userId,
+                    json_encode($request->lotes),
+                    1
+                ]);
+
+                $status3 = $result3[0]->status ?? 0;
+                $liberadoMessage = $result3[0]->mensaje ?? 'Sin mensaje';
+
+                if ($status3 == 1) {
+                    $liberacionExitosa = true;
+                } else {
+                    Log::warning("Intento $intentosLiberar fallido en SP_LiberarStock: $liberadoMessage");
+                }
+
+            } while (!$liberacionExitosa && $intentosLiberar < $maxReintentosLiberar);
+
+            if (!$liberacionExitosa) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No se pudo liberar el stock. Intenta nuevamente más tarde.',
+                ], 500);
+            }
 
             $liberadoMessage = $result3[0]->mensaje ?? 'Stock liberado';
 
