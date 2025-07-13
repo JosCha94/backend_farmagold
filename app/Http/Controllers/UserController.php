@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Cookie;
 
 class UserController extends Controller
 {
+
+
     /**
      * Display a listing of the resource.
      */
@@ -23,8 +25,10 @@ class UserController extends Controller
             $result = DB::select(
                 'SELECT clientes.ruc, clientes.razon_social, clientes.direccion
              FROM clientes
-             JOIN users on clientes.id_Usuario = users.id
-             WHERE users.id = ?',
+             JOIN  user_cliente on clientes.id = user_cliente.id_Cliente
+             WHERE user_cliente.id_Usuario = ?
+             AND user_cliente.estado = 1',
+
                 [$userId]
             );
             return response()->json($result);
@@ -326,6 +330,52 @@ class UserController extends Controller
         }
     }
 
+    public function DesactivarUser(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'user' => 'required|numeric',
+            'estado' => 'required|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $userId = $request->user;
+
+            DB::transaction(function () use ($userId) {
+                DB::table('users')
+                    ->where('id', $userId)
+                    ->update([
+                        'estado' => 0,
+                        'updated_at' => now(),
+                    ]);
+
+                DB::table('usuarios_roles')
+                    ->where('id_Usuario', $userId)
+                    ->update([
+                        'estado' => 0,
+                        'updated_at' => now(),
+                    ]);
+            });
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario desactivado con éxito'
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function loginUser(Request $request)
     {
         try {
@@ -414,15 +464,31 @@ class UserController extends Controller
                 'Lax'// Default a Lax para mayor seguridad, ver CORS abajo para compatibilidad
             );
 
+            // Cookie normal (accesible desde JavaScript) - para datos del usuario
+            $userData = json_encode([
+                'user' => $user->name . ' ' . $user->last_name_p . ' ' . $user->last_name_m,
+                'email' => $user->email,
+                'roles' => explode(',', $user->roles)
+            ]);
+
+            $cookieNormal = cookie(
+                'cookie_user',            // Nombre de la cookie
+                $userData,              // Datos del usuario (JSON)
+                config('jwt.ttl'),      // Duración en minutos
+                '/',                    // Path
+                'localhost',            // Dominio
+                config('app.env') === 'production', // Secure (HTTPS)
+                false,                  // HttpOnly = false (accesible desde JS)
+                false,                  // Raw
+                'Lax'                   // SameSite
+            );
+
+
             // Retornar la respuesta con la cookie
             return response()->json([
                 'message' => 'Login successful',
-                'user' => [
-                    'name' => $user->name . ' ' . $user->last_name_p . ' ' . $user->last_name_m,
-                    'email' => $user->email,
-                    'roles' => explode(',', $user->roles)
-                ]
-            ])->withCookie($cookie);
+
+            ])->withCookie($cookie)->withCookie($cookieNormal);
 
         } catch (\Exception $e) {
             // Manejo de errores y excepciones
@@ -441,8 +507,12 @@ class UserController extends Controller
 
             // Eliminar la cookie con el JWT
             $cookie = Cookie::forget('mi_cookie');
+            $cookieNormal = Cookie::forget('cookie_user');
 
-            return response()->json(['message' => 'Logout correcto'], 200)->withCookie($cookie);
+
+            return response()->json(['message' => 'Logout correcto'], 200)
+                ->withCookie($cookie)
+                ->withCookie($cookieNormal);
 
         } catch (JWTException $e) {
             return response()->json([

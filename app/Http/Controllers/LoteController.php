@@ -34,6 +34,47 @@ class LoteController extends Controller
         }
     }
 
+    public function update(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'descripcion' => 'required|string|max:100',
+            'estado' => 'required|integer',
+            'precio_venta' => 'required|numeric',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+
+        try {
+            $lote = DB::table('lotes')
+                ->where('id', $request->id)
+                ->update([
+                    'descripcion' => $request->descripcion,
+                    'estado' => $request->estado,
+                    'precio_venta' => $request->precio_venta,
+                    'updated_at' => now(),
+                ]);
+
+            // Retornar en formato JSON
+            return response()->json([
+                'success' => true,
+                'data' => $lote,
+            ], 200);
+        } catch (\Exception $e) {
+            // Manejo de errores
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 
 
 
@@ -59,11 +100,28 @@ class LoteController extends Controller
                 l.lote,
                 l.vencimiento,
                 l.precio_venta,
+                l.concentracion,
+                l.cantidad_por_presentacion,
                 l.id_Presentacion,
+                pr.nombre AS presentacion,
+                l.id_presentacion_comercial,
+                pc.nombre AS presentacion_comercial,
+                l.id_unidad_medida,
+                um.abreviacion AS unidad_medida,
+                l.id_forma_farmaceutica,
+                ff.nombre AS forma_farmaceutica,
                 l.id_Marca,
+                l.estado,
+                m.nombre AS Marca,
+
                        l.stock - IFNULL(SUM(rs.cantidad), 0) AS stock_disponible
                 FROM lotes l
                 INNER JOIN productos p ON l.id_Producto = p.id
+                INNER JOIN marcas m ON  l.id_Marca = m.id
+                INNER JOIN presentaciones pr ON l.id_Presentacion = pr.id
+                INNER JOIN formas_farmaceuticas ff ON l.id_forma_farmaceutica = ff.id
+                INNER JOIN presentaciones_comercial pc ON l.id_presentacion_comercial = pc.id
+                INNER JOIN unidades_de_medida um ON l.id_unidad_medida = um.id
                 LEFT JOIN
                     reservas_stock rs
                     ON rs.id_lote = l.id

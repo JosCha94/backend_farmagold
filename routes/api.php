@@ -2,6 +2,7 @@
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\PedidosController;
+use App\Http\Controllers\RolesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductoController;
@@ -81,6 +82,7 @@ Route::group(
         'prefix' => 'user'
     ],
     function () {
+
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/ver', [UserController::class, 'show']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/cliente', [UserController::class, 'client']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/edit_usr', [UserController::class, 'edit']);
@@ -91,6 +93,7 @@ Route::group(
         Route::post('/login', [UserController::class, 'loginUser']);
         // Route::post('/login_client', [UserController::class, 'loginClient']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/logout', [UserController::class, 'logoutUsr']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/desactivar_user_admin', [UserController::class, 'DesactivarUser']);
     }
 );
 
@@ -122,6 +125,7 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [LoteController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/actualizar/{lote}', [LoteController::class, 'update']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/{producto}', [LoteController::class, 'lotesxproduct']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/registerCompra', [LoteController::class, 'registerCompra']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/registerEntrada', [LoteController::class, 'registerEntrada']);
@@ -166,8 +170,20 @@ Route::group(
 
     }
 );
+// ------------ ROLES ---------------
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'roles'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->get('/listar', [RolesController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->get('/ver_users_rol', [RolesController::class, 'usersRol']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->delete('/desactivar', [RolesController::class, 'DestroyUserRol']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/asignar', [RolesController::class, 'asignarRolUsuario']);
 
-
+    }
+);
 
 
 // ------------- PRUEBAS ----------------
