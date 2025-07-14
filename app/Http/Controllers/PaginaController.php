@@ -53,14 +53,10 @@ class PaginaController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-            $success = $result[0]->success;
-
-
             return response()->json([
-                'success' => $success,
-                'message' => $message
-            ], 200);
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje
+            ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Illuminate\Database\QueryException $e) {
             return response()->json([
                 'code' => $e->getCode(),

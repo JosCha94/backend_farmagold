@@ -191,9 +191,8 @@ class LoteController extends Controller
 
             return response()->json([
                 'status' => $result[0]->status,
-                'message' => $result[0]->mensaje,
-            ], 201);
-
+                'message' => $result[0]->mensaje
+            ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
             // Capturar cualquier excepción y devolver un mensaje de error
             return response()->json(['error' => 'Ocurrió un error al registrar la entrada.', 'details' => $e->getMessage()], 500);
@@ -404,18 +403,13 @@ class LoteController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-            $status = $result[0]->status;
-            $monto = $result[0]->monto ?? 0;
-
 
             return response()->json([
-                'message' => $message,
-                'status' => $status,
-                'monto' => $monto
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje,
+                'monto' => $result[0]->monto ?? 0
 
-            ], 201);
-
+            ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
@@ -448,12 +442,11 @@ class LoteController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
 
             return response()->json([
-                'message' => $message,
-                'status' => 'success'
-            ], 201);
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje
+            ], $result[0]->status == 1 ? 201 : 400);
 
         } catch (\Exception $e) {
             // Capturar cualquier excepción y devolver un mensaje de error

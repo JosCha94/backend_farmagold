@@ -58,7 +58,8 @@ class UserController extends Controller
             'name' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
             'lastname_p' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
             'lastname_m' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
-            'email' => 'required|string|email|max:45|unique:users',
+            'dni' => 'required|numeric|digits:8',
+            'email' => 'required|string|email|max:45',
             'password' => 'required|string|min:8',
             'rol' => 'required|integer',
         ]);
@@ -69,10 +70,11 @@ class UserController extends Controller
 
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
                 $request->lastname_p,
                 $request->lastname_m,
+                $request->dni,
                 $request->email,
                 bcrypt($request->password), // Encriptar contraseña
                 $request->rol,
@@ -83,12 +85,10 @@ class UserController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-
             return response()->json([
-
-                'message' => $message
-            ], 201);
+                'status' => $result[0]->status,
+                'message' => $result[0]->mensaje
+            ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
             return response()->json([
                 'code' => $e->getCode(),
@@ -104,6 +104,7 @@ class UserController extends Controller
             'name' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
             'lastname_p' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
             'lastname_m' => 'required|string|max:45|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+            'dni' => 'required|numeric|digits:8',
             'email' => 'required|string|email|max:45',
             'password' => 'required|string|min:8',
             'ruc' => 'required|numeric|digits:11',
@@ -118,10 +119,11 @@ class UserController extends Controller
 
         try {
             // Llamar al procedimiento almacenado
-            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+            $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
                 $request->name,
                 $request->lastname_p,
                 $request->lastname_m,
+                $request->dni,
                 $request->email,
                 bcrypt($request->password), // Encriptar contraseña
                 2,
@@ -132,8 +134,6 @@ class UserController extends Controller
             ]);
 
             // Obtener el mensaje del resultado
-            $message = $result[0]->mensaje;
-
             return response()->json([
                 'status' => $result[0]->status,
                 'message' => $result[0]->mensaje
