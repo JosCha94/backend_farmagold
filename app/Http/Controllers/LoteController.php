@@ -67,7 +67,12 @@ class LoteController extends Controller
                 'data' => $lote,
             ], 200);
         } catch (\Exception $e) {
-            // Manejo de errores
+            Log::error('Error al editar la lote', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -138,7 +143,12 @@ class LoteController extends Controller
                     'data' => $lotes,
                 ], 200);
             } catch (\Exception $e) {
-                // Manejo de errores
+                Log::error('Error al obtener lotes por producto', [
+                    'error' => $e->getMessage(),
+                    'code' => $e->getCode(),
+                    'trace' => $e->getTraceAsString(),
+                    'user_id' => auth()->id(),
+                ]);
                 return response()->json([
                     'code' => $e->getCode(),
                     'message' => $e->getMessage()
@@ -194,6 +204,12 @@ class LoteController extends Controller
                 'message' => $result[0]->mensaje
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
+            Log::error('Error al registrar la entrada de lotes', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             // Capturar cualquier excepción y devolver un mensaje de error
             return response()->json(['error' => 'Ocurrió un error al registrar la entrada.', 'details' => $e->getMessage()], 500);
         }
@@ -374,6 +390,12 @@ class LoteController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
+            Log::error('Error al registrar la compra', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'error' => 'Ocurrió un error al registrar la compra.',
                 'details' => $e->getMessage()
@@ -411,6 +433,12 @@ class LoteController extends Controller
 
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
+            Log::error('Error al reservar lotes', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

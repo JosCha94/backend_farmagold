@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Log;
 class PaginaController extends Controller
 {
     /**
@@ -58,6 +58,12 @@ class PaginaController extends Controller
                 'message' => $result[0]->mensaje
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Illuminate\Database\QueryException $e) {
+            Log::error('Error al crear/editar la página', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Validator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class RolesController extends Controller
 {
@@ -66,6 +67,12 @@ class RolesController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al desactivar el rol del usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'success' => false,
                 'code' => $e->getCode(),
@@ -168,6 +175,12 @@ class RolesController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al asignar rol al usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             DB::rollBack();
 
             return response()->json([

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Mail\ContactMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException; // Para manejar errores de validación
 
 class CorreoController extends Controller
@@ -29,6 +30,12 @@ class CorreoController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al enviar correo de prueba', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id() ?? null,
+            ]);
             // Log del error
             return response()->json([
                 'message' => 'Ocurrió un error al procesar tu solicitud.',
@@ -62,6 +69,12 @@ class CorreoController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al enviar correo de prueba', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id() ?? null,
+            ]);
             // Log del error
             return response()->json([
                 'message' => 'Ocurrió un error al procesar tu solicitud.',

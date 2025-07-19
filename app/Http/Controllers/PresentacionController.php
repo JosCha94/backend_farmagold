@@ -58,6 +58,12 @@ class PresentacionController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al crear la presentación', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             // Manejo de errores
             return response()->json([
                 'code' => $e->getCode(),
@@ -104,6 +110,12 @@ class PresentacionController extends Controller
                 ], 404);
             }
         } catch (\Exception $e) {
+            Log::error('Error al editar la presentación', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

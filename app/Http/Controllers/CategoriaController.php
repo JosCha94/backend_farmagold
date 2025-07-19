@@ -67,7 +67,12 @@ class CategoriaController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
-            // Manejo de errores
+            Log::error('Error al crear la categoría', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -115,6 +120,12 @@ class CategoriaController extends Controller
                 ], 404);
             }
         } catch (\Exception $e) {
+            Log::error('Error al editar la categoría', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

@@ -91,6 +91,12 @@ class ProductoController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al crear el producto', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             // Manejar errores de la base de datos u otros
             return response()->json([
                 'code' => $e->getCode(),
@@ -139,6 +145,12 @@ class ProductoController extends Controller
                 ], 404);
             }
         } catch (\Exception $e) {
+            Log::error('Error al editar el producto', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -165,6 +177,7 @@ class ProductoController extends Controller
                     'data' => $productos,
                 ], 200);
             } catch (\Exception $e) {
+
                 // Manejo de errores
                 return response()->json([
                     'code' => $e->getCode(),

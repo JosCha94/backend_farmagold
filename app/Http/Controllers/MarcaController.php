@@ -59,6 +59,12 @@ class MarcaController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al crear la marca', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             // Manejo de errores
             return response()->json([
                 'code' => $e->getCode(),
@@ -104,6 +110,12 @@ class MarcaController extends Controller
                 ], 404);
             }
         } catch (\Exception $e) {
+            Log::error('Error al editar la marca', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

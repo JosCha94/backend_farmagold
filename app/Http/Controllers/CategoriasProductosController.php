@@ -40,6 +40,12 @@ class CategoriasProductosController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al crear la categoríaProducto', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -97,6 +103,12 @@ class CategoriasProductosController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al eliminar la categoríaProducto', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
 
 // php artisan make:controller NombreDelControlador --resource
 
@@ -90,6 +91,12 @@ class UserController extends Controller
                 'message' => $result[0]->mensaje
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
+            Log::error('Error al crear usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -139,6 +146,12 @@ class UserController extends Controller
                 'message' => $result[0]->mensaje
             ], $result[0]->status == 1 ? 201 : 400);
         } catch (\Exception $e) {
+            Log::error('Error al crear cliente', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -213,6 +226,12 @@ class UserController extends Controller
             }
 
         } catch (\Exception $e) {
+            Log::error('Error al actualizar usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -285,6 +304,12 @@ class UserController extends Controller
             }
 
         } catch (\Exception $e) {
+            Log::error('Error al actualizar la contraseña', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage(),
@@ -323,6 +348,12 @@ class UserController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al desactivar usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
@@ -369,6 +400,12 @@ class UserController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('Error al desactivar usuario', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
             return response()->json([
                 'code' => $e->getCode(),
                 'message' => $e->getMessage()
