@@ -165,6 +165,7 @@ Route::group(
         'prefix' => 'pedidos'
     ],
     function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar_todos', [PedidosController::class, 'todos']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PedidosController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/ver/{id}', [PedidosController::class, 'show']);
 

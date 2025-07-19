@@ -54,6 +54,7 @@
                 <tr>
                     <th>Producto</th>
                     <th>Marca</th>
+                    <th>Unidad</th>
                     <th>Presentación</th>
                     <th>Lote</th>
                     <th>Cantidad</th>
@@ -66,7 +67,14 @@
                     <tr>
                         <td>{{ $item->producto }}</td>
                         <td>{{ $item->marca }}</td>
-                        <td>{{ $item->presentacion }}</td>
+                        <td>
+                        <?php if (isset($item->forma_farmaceutica) && isset($item->unidad_medida)) { ?>
+                          {{ $item->forma_farmaceutica }} {{ $item->concentracion }} {{ $item->unidad_medida }}
+                        <?php } else { ?>
+                          {{ $item->presentacion_comercial }} {{ $item->concentracion }} {{ $item->unidad_medida }}
+                        <?php } ?>
+                        </td>
+                        <td>{{ $item->presentacion }} x {{ $item->cant_x_empaque }} {{ $item->presentacion_comercial }}</td>
                         <td>{{ $item->lote }}</td>
                         <td class="right">{{ $item->cantidad }}</td>
                         <td class="right">S/ {{ number_format($item->precio_unitario, 2) }}</td>

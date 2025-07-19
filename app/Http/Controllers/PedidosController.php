@@ -41,9 +41,30 @@ class PedidosController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function todos()
     {
-        //
+        try {
+            $userId = auth()->id();
+            $result = DB::select(
+                'SELECT pedidos.id, pedidos.estado, pedidos.created_at, pedidos_repartidores.fecha_entrega
+             FROM pedidos
+             JOIN pedidos_repartidores ON pedidos.id = pedidos_repartidores.id_Pedido',
+
+            );
+
+            // Retornar en formato JSON
+            return response()->json([
+                'success' => true,
+                'data' => $result,
+            ], 200);
+
+        } catch (\Exception $e) {
+            // Manejo de errores
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -73,29 +94,40 @@ class PedidosController extends Controller
         try {
             $result = DB::select(
                 'SELECT
-                p.nombre as producto,
-                m.nombre as marca,
-                pr.nombre as presentacion,
-                dp.cantidad,
-                l.lote,
-                dp.precio_unitario,
-                dp.subtotal,
-                pe.precio_total
-
-            FROM
-                pedidos pe
-            JOIN
-                detalle_pedidos dp ON pe.id = dp.id_Pedido
-            JOIN
-                lotes l ON dp.id_Lote = l.id
-            JOIN
-                productos p ON l.id_Producto = p.id
-            JOIN
-                marcas m ON l.id_marca = m.id
-            JOIN
-                presentaciones pr ON l.id_Presentacion = pr.id
-            WHERE
-                pe.id = ?;',
+    p.nombre AS producto,
+    m.nombre AS marca,
+    pr.nombre AS presentacion,
+    dp.cantidad,
+    l.lote,
+    l.cantidad AS concentracion,
+    l.cantidad_por_presentacion AS cant_x_empaque,
+    dp.precio_unitario,
+    dp.subtotal,
+    pe.precio_total,
+    pc.nombre AS presentacion_comercial,
+    um.abreviacion AS unidad_medida,
+    ff.nombre AS forma_farmaceutica,
+    pe.estado
+FROM
+    pedidos pe
+JOIN
+    detalle_pedidos dp ON pe.id = dp.id_Pedido
+JOIN
+    lotes l ON dp.id_Lote = l.id
+JOIN
+    productos p ON l.id_Producto = p.id
+JOIN
+    marcas m ON l.id_marca = m.id
+JOIN
+    presentaciones pr ON l.id_Presentacion = pr.id
+LEFT JOIN
+    presentaciones_comercial pc ON l.id_presentacion_comercial = pc.id
+LEFT JOIN
+    formas_farmaceuticas ff ON l.id_forma_farmaceutica = ff.id
+JOIN
+    unidades_de_medida um ON l.id_unidad_medida = um.id
+WHERE
+    pe.id = ?;',
                 [$id]
             );
 
