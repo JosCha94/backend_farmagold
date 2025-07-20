@@ -22,7 +22,7 @@ class CorreoController extends Controller
             $data = $request->all();
 
             // Enviar correo de prueba
-            Mail::to($request->email)->send(new ContactMail($data));
+            Mail::to($request->input('email'))->send(new ContactMail($data));
 
             return response()->json([
                 'success' => true,
@@ -61,7 +61,7 @@ class CorreoController extends Controller
             $data = $request->all();
 
             // Enviar correo de prueba
-            Mail::to($request->email)->send(new ContactMail($data));
+            Mail::to($request->input('email'))->send(new ContactMail($data));
 
             return response()->json([
                 'success' => true,

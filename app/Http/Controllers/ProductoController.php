@@ -66,14 +66,14 @@ class ProductoController extends Controller
             try {
                 // Insertar producto
                 $productoId = DB::table('productos')->insertGetId([
-                    'nombre' => $request->nombre,
-                    'descripcion' => $request->descripcion,
+                    'nombre' => $request->input('nombre'),
+                    'descripcion' => $request->input('descripcion'),
                     'created_at' => now(),
                 ]);
 
                 // Insertar relación con categoría
                 DB::table('categorias_productos')->insert([
-                    'id_Categoria' => $request->categoria,
+                    'id_Categoria' => $request->input('categoria'),
                     'id_Producto' => $productoId,
                     'created_at' => now(),
                 ]);
@@ -125,11 +125,11 @@ class ProductoController extends Controller
 
         try {
             $result = DB::table('productos')
-                ->where('id', $request->id)
+                ->where('id', $request->input('id'))
                 ->update([
-                    'nombre' => $request->producto,
-                    'descripcion' => $request->descripcion,
-                    'estado' => $request->estado,
+                    'nombre' => $request->input('producto'),
+                    'descripcion' => $request->input('descripcion'),
+                    'estado' => $request->input('estado'),
                     'updated_at' => now(),
                 ]);
 

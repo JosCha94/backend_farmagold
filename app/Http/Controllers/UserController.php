@@ -72,13 +72,13 @@ class UserController extends Controller
         try {
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
-                $request->name,
-                $request->lastname_p,
-                $request->lastname_m,
-                $request->dni,
-                $request->email,
-                bcrypt($request->password), // Encriptar contraseña
-                $request->rol,
+                $request->input('name'),
+                $request->input('lastname_p'),
+                $request->input('lastname_m'),
+                $request->input('dni'),
+                $request->input('email'),
+                bcrypt($request->input('password')), // Encriptar contraseña
+                $request->input('rol'),
                 null,
                 null,
                 null,
@@ -127,17 +127,17 @@ class UserController extends Controller
         try {
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_CrearUsuario(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
-                $request->name,
-                $request->lastname_p,
-                $request->lastname_m,
-                $request->dni,
-                $request->email,
-                bcrypt($request->password), // Encriptar contraseña
+                $request->input('name'),
+                $request->input('lastname_p'),
+                $request->input('lastname_m'),
+                $request->input('dni'),
+                $request->input('email'),
+                bcrypt($request->input('password')), // Encriptar contraseña
                 2,
-                $request->nombre_comercial,
-                $request->ruc,
-                $request->razon_social,
-                $request->direccion,
+                $request->input('nombre_comercial'),
+                $request->input('ruc'),
+                $request->input('razon_social'),
+                $request->input('direccion'),
             ]);
 
             // Obtener el mensaje del resultado
@@ -211,7 +211,7 @@ class UserController extends Controller
                 ->where('id', $userId)
                 ->update([
                     // 'name' => $request->name,
-                    'email' => $request->email,
+                    'email' => $request->input('email'),
                     'updated_at' => now(),
                 ]);
 
@@ -258,8 +258,8 @@ class UserController extends Controller
         }
 
         try {
-            $old = $request->old_password;
-            $new = $request->new_password;
+            $old = $request->input('old_password');
+            $new = $request->input('new_password');
 
             $userId = auth()->id();
 
@@ -377,7 +377,7 @@ class UserController extends Controller
         }
 
         try {
-            $userId = $request->user;
+            $userId = $request->input('user');
 
             DB::transaction(function () use ($userId) {
                 DB::table('users')
@@ -432,7 +432,7 @@ class UserController extends Controller
 
             $userResult = DB::select(
                 'SELECT users.id, users.name, users.last_name_p, users.last_name_m, users.email, users.password,
-                    GROUP_CONCAT(usuarios_roles.id_Rol) AS roles
+                    GROUP_CONCAT(usuarios_roles.id_Rol) AS roles, users.pedido
              FROM users
              INNER JOIN usuarios_roles ON users.id = usuarios_roles.id_Usuario
              WHERE users.email = ?
@@ -505,7 +505,8 @@ class UserController extends Controller
             $userData = json_encode([
                 'user' => $user->name . ' ' . $user->last_name_p . ' ' . $user->last_name_m,
                 'email' => $user->email,
-                'roles' => explode(',', $user->roles)
+                'roles' => explode(',', $user->roles),
+                'pedido' => $user->pedido, // Agregar el pedido si es necesario
             ]);
 
             $cookieNormal = cookie(
@@ -558,7 +559,6 @@ class UserController extends Controller
             ], 500);
         }
     }
-
 }
 
 

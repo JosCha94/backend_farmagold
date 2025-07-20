@@ -43,12 +43,16 @@ class PaginaController extends Controller
             }
 
             // Asignar null a content_o si no está presente
-            $content_o = $request->has('content_o') ? json_encode($request->content_o) : null;
+            $page = $request->input('page');
+            $content = $request->input('content');
+            $content_o = $request->has('content_o') ? json_encode($request->input('content_o')) : null;
+
+            // $content_o = $request->has('content_o') ? json_encode($request->content_o) : null;
 
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_RegistrarPagina(?, ?, ?)', [
-                $request->page,
-                json_encode($request->content),
+                $page,
+                json_encode($content),
                 $content_o,
             ]);
 

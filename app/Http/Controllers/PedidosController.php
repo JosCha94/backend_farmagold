@@ -16,7 +16,7 @@ class PedidosController extends Controller
         try {
             $userId = auth()->id();
             $result = DB::select(
-                'SELECT pedidos.id, pedidos.estado, pedidos.created_at, pedidos_repartidores.fecha_entrega
+                'SELECT pedidos.id, pedidos.estado, pedidos.created_at, pedidos.fecha_entrega
              FROM pedidos
              JOIN pedidos_repartidores ON pedidos.id = pedidos_repartidores.id_Pedido
              WHERE pedidos.id_Cliente = ?',
@@ -46,7 +46,7 @@ class PedidosController extends Controller
         try {
             $userId = auth()->id();
             $result = DB::select(
-                'SELECT pedidos.id, pedidos.estado, pedidos.created_at, pedidos_repartidores.fecha_entrega
+                'SELECT pedidos.id, pedidos.estado, pedidos.created_at, pedidos.fecha_entrega
              FROM pedidos
              JOIN pedidos_repartidores ON pedidos.id = pedidos_repartidores.id_Pedido',
 
@@ -159,7 +159,54 @@ WHERE
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validator = Validator::make(array_merge($request->all(), ['id' => $id]), [
+            'id' => 'required|integer',
+            'fecha_entrega' => 'nullable|string|max:45',
+            'estado' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        try {
+            DB::statement('SET @user_id = ?', [auth()->id()]);
+
+
+            $result = DB::table('pedidos')
+                ->where('id', $id)
+                ->update([
+                    'fecha_entrega' => $request->input('fecha_entrega'),
+                    'estado' => $request->input('estado'),
+                    'updated_at' => now(),
+                ]);
+
+
+
+            if ($result) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pedido actualizado correctamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se encontró el pedido o no hubo cambios.',
+                ], 404);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error al editar el pedido', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -168,5 +215,57 @@ WHERE
     public function destroy(string $id)
     {
         //
+    }
+
+
+    public function storePedidoUsr(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'pedido' => 'required|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+
+        try {
+            DB::statement('SET @user_id = ?', [auth()->id()]);
+            $id = auth()->id();
+            $result = DB::table('users')
+                ->where('id', $id)
+                ->update([
+                    'pedido' => $request->input('pedido'),
+                    'updated_at' => now(),
+                ]);
+
+
+            if ($result) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pedido guardado exitosamente.',
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se encontró el pedido o no hubo cambios.',
+                ], 404);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error al guardar el pedido', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+            ]);
+            return response()->json([
+                'code' => $e->getCode(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

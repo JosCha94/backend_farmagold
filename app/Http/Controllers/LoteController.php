@@ -53,11 +53,11 @@ class LoteController extends Controller
 
         try {
             $lote = DB::table('lotes')
-                ->where('id', $request->id)
+                ->where('id', $request->input('id'))
                 ->update([
-                    'descripcion' => $request->descripcion,
-                    'estado' => $request->estado,
-                    'precio_venta' => $request->precio_venta,
+                    'descripcion' => $request->input('descripcion'),
+                    'estado' => $request->input('estado'),
+                    'precio_venta' => $request->input('precio_venta'),
                     'updated_at' => now(),
                 ]);
 
@@ -193,10 +193,10 @@ class LoteController extends Controller
             $result = DB::select('CALL SP_RegistrarEntradaLotes(?, ?, ?, ?, ?, ?)', [
                 $userId,
                 1,
-                $request->proveedor,
-                $request->precio,
-                $request->url_doc,
-                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+                $request->input('proveedor'),
+                $request->input('precio'),
+                $request->input('url_doc'),
+                json_encode($request->input('lotes')),  // Convertir el array de lotes a JSON antes de pasarlo al SP
             ]);
 
             return response()->json([
@@ -252,7 +252,7 @@ class LoteController extends Controller
 
                 $result = DB::select('CALL SP_RegistrarPedido(?, ?)', [
                     $userId,
-                    json_encode($request->lotes),
+                    json_encode($request->input('lotes')),
                 ]);
 
                 $pedido_id = $result[0]->pedido_id ?? null;
@@ -292,8 +292,8 @@ class LoteController extends Controller
 
                 $result2 = DB::select('CALL SP_CompletarPedidoDatos(?, ?, ?)', [
                     $pedido_id,
-                    json_encode($request->envio),
-                    json_encode($request->pago),
+                    json_encode($request->input('envio')),
+                    json_encode($request->input('pago')),
                 ]);
 
                 // MySQL siempre devuelve un array de objetos, así que accedemos al primero
@@ -332,7 +332,7 @@ class LoteController extends Controller
 
                 $result3 = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
                     $userId,
-                    json_encode($request->lotes),
+                    json_encode($request->input('lotes')),
                     1
                 ]);
 
@@ -421,7 +421,7 @@ class LoteController extends Controller
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_ReservarLotes(?, ?)', [
                 $userId,
-                json_encode($request->lotes),  // Convertir el array de lotes a JSON antes de pasarlo al SP
+                json_encode($request->input('lotes')),  // Convertir el array de lotes a JSON antes de pasarlo al SP
             ]);
 
             // Obtener el mensaje del resultado
@@ -465,8 +465,8 @@ class LoteController extends Controller
             // Llamar al procedimiento almacenado
             $result = DB::select('CALL SP_LiberarStock(?, ?, ?)', [
                 $userId,
-                json_encode($request->lotes),
-                $request->estado
+                json_encode($request->input('lotes')),
+                $request->input('estado')
             ]);
 
             // Obtener el mensaje del resultado

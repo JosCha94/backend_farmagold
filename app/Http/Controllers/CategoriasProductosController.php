@@ -28,8 +28,8 @@ class CategoriasProductosController extends Controller
         try {
 
             DB::table('categorias_productos')->insert([
-                'id_Categoria' => $request->categoria,
-                'id_Producto' => $request->producto,
+                'id_Categoria' => $request->input('categoria'),
+                'id_Producto' => $request->input('producto'),
                 'created_at' => now()
             ]);
 
@@ -93,8 +93,8 @@ class CategoriasProductosController extends Controller
 
         try {
             DB::table('categorias_productos')
-                ->where('id_Categoria', $request->categoria)
-                ->where('id_Producto', $request->producto)
+                ->where('id_Categoria', $request->input('categoria'))
+                ->where('id_Producto', $request->input('producto'))
                 ->delete();
 
             return response()->json([

@@ -56,7 +56,7 @@ class CategoriaController extends Controller
         try {
             DB::statement('SET @user_id = ?', [auth()->id()]);
             DB::table('categorias')->insert([
-                'nombre' => $request->categoria,
+                'nombre' => $request->input('categoria'),
                 'created_at' => now(),
             ]);
 
@@ -99,10 +99,10 @@ class CategoriaController extends Controller
         try {
             DB::statement('SET @user_id = ?', [auth()->id()]);
             $result = DB::table('categorias')
-                ->where('id', $request->id)
+                ->where('id', $request->input('id'))
                 ->update([
-                    'nombre' => $request->categoria,
-                    'estado' => $request->estado,
+                    'nombre' => $request->input('categoria'),
+                    'estado' => $request->input('estado'),
                     'updated_at' => now(),
                 ]);
 

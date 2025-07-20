@@ -168,6 +168,8 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar_todos', [PedidosController::class, 'todos']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PedidosController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/ver/{id}', [PedidosController::class, 'show']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/update_pedido/{id}', [PedidosController::class, 'update']);
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('guardar_pedido', [PedidosController::class, 'storePedidoUsr']);
 
     }
 );
