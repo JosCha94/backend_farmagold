@@ -327,6 +327,13 @@ class UserController extends Controller
             $userId = auth()->id();
 
             DB::transaction(function () use ($userId) {
+                DB::table('usuarios_roles')
+                    ->where('id_Usuario', $userId)
+                    ->update([
+                        'estado' => 0,
+                        'updated_at' => now(),
+                    ]);
+
                 DB::table('users')
                     ->where('id', $userId)
                     ->update([
@@ -334,12 +341,6 @@ class UserController extends Controller
                         'updated_at' => now(),
                     ]);
 
-                DB::table('usuarios_roles')
-                    ->where('id_Usuario', $userId)
-                    ->update([
-                        'estado' => 0,
-                        'updated_at' => now(),
-                    ]);
             });
 
             return response()->json([
@@ -366,7 +367,6 @@ class UserController extends Controller
 
         $validator = Validator::make($request->all(), [
             'user' => 'required|numeric',
-            'estado' => 'required|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -380,15 +380,16 @@ class UserController extends Controller
             $userId = $request->input('user');
 
             DB::transaction(function () use ($userId) {
-                DB::table('users')
-                    ->where('id', $userId)
+
+                DB::table('usuarios_roles')
+                    ->where('id_Usuario', $userId)
                     ->update([
                         'estado' => 0,
                         'updated_at' => now(),
                     ]);
 
-                DB::table('usuarios_roles')
-                    ->where('id_Usuario', $userId)
+                DB::table('users')
+                    ->where('id', $userId)
                     ->update([
                         'estado' => 0,
                         'updated_at' => now(),

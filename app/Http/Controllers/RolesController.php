@@ -55,6 +55,36 @@ class RolesController extends Controller
             $userId = $request->input('userId');
             $rolId = $request->input('rolId');
 
+            // 1ª LLAMADA: Verificar roles activos y si el rol específico existe
+            $validacion = DB::select(
+                'SELECT
+                COUNT(*) as total_roles,
+                SUM(CASE WHEN id_Rol = ? THEN 1 ELSE 0 END) as rol_existe
+             FROM usuarios_roles
+             WHERE id_Usuario = ? AND estado = 1',
+                [$rolId, $userId]
+            );
+
+            $totalRolesActivos = $validacion[0]->total_roles;
+            $rolExiste = $validacion[0]->rol_existe;
+
+            // Verificar que el rol a desactivar existe y está activo
+            if ($rolExiste == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El rol especificado no existe o ya está desactivado para este usuario.',
+                ], 404);
+            }
+
+            // Si solo tiene 1 rol activo, no permitir la eliminación
+            if ($totalRolesActivos <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se puede desactivar el rol. El usuario debe tener al menos un rol activo.',
+                ], 400);
+            }
+
+            // 2ª LLAMADA: Si tiene más de 1 rol activo, proceder con la desactivación
             $affectedRows = DB::update(
                 'UPDATE usuarios_roles SET estado = 0 WHERE id_Usuario = ? AND id_Rol = ?',
                 [$userId, $rolId]

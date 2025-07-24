@@ -24,8 +24,8 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [CategoriaController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [CategoriaController::class, 'store']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [CategoriaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [CategoriaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [CategoriaController::class, 'edit']);
 
     }
 );
@@ -41,8 +41,8 @@ Route::group(
     function () {
 
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar/{id}', [CategoriasProductosController::class, 'show']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->delete('/delete', [CategoriasProductosController::class, 'destroy']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/asignar', [CategoriasProductosController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->delete('/delete', [CategoriasProductosController::class, 'destroy']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/asignar', [CategoriasProductosController::class, 'store']);
 
     }
 );
@@ -55,8 +55,8 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PresentacionController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [PresentacionController::class, 'edit']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [PresentacionController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [PresentacionController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [PresentacionController::class, 'store']);
     }
 );
 
@@ -69,8 +69,8 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [MarcaController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [MarcaController::class, 'edit']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [MarcaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [MarcaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [MarcaController::class, 'store']);
     }
 );
 
@@ -87,13 +87,13 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/cliente', [UserController::class, 'client']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/edit_usr', [UserController::class, 'edit']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/update_pass', [UserController::class, 'update']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->delete('/delete_usr', [UserController::class, 'destroy']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:2'])->delete('/delete_usr', [UserController::class, 'destroy']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/register', [UserController::class, 'storeUser']);
         Route::post('/register_client', [UserController::class, 'storeClient']);
         Route::post('/login', [UserController::class, 'loginUser']);
         // Route::post('/login_client', [UserController::class, 'loginClient']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/logout', [UserController::class, 'logoutUsr']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/desactivar_user_admin', [UserController::class, 'DesactivarUser']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->delete('/desactivar_user_admin', [UserController::class, 'DesactivarUser']);
     }
 );
 
@@ -108,8 +108,8 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [ProductoController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/crear', [ProductoController::class, 'store']);
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->put('/editar', [ProductoController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [ProductoController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [ProductoController::class, 'edit']);
         Route::get('/{categoria}', [ProductoController::class, 'productsxcategory']);
 
     }
@@ -125,11 +125,11 @@ Route::group(
     ],
     function () {
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [LoteController::class, 'index']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->put('/actualizar/{lote}', [LoteController::class, 'update']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,5'])->put('/actualizar/{lote}', [LoteController::class, 'update']);
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/{producto}', [LoteController::class, 'lotesxproduct']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/registerCompra', [LoteController::class, 'registerCompra']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/registerEntrada', [LoteController::class, 'registerEntrada']);
-        Route::middleware(['jwt.cookie', 'jwt.auth'])->post('/reservar', [LoteController::class, 'reservaLote']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:2'])->post('/registerCompra', [LoteController::class, 'registerCompra']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,5'])->post('/registerEntrada', [LoteController::class, 'registerEntrada']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:2'])->post('/reservar', [LoteController::class, 'reservaLote']);
 
     }
 );
@@ -142,7 +142,7 @@ Route::group(
         'prefix' => 'pages'
     ],
     function () {
-        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1'])->post('/register', [PaginaController::class, 'store']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,3'])->post('/register', [PaginaController::class, 'store']);
         Route::get('/show/{page}', [PaginaController::class, 'show']);
     }
 );
