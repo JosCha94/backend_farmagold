@@ -1,8 +1,11 @@
 <?php
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\EntradaController;
+use App\Http\Controllers\FormaFarmaceuticaController;
 use App\Http\Controllers\PedidosController;
+use App\Http\Controllers\PresentacionComercialController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\UnidadMedidaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductoController;
@@ -57,6 +60,48 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PresentacionController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [PresentacionController::class, 'edit']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [PresentacionController::class, 'store']);
+    }
+);
+
+// ------------- PRESENTACIONES COMERCIALES---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'presentaciones_comercial'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [PresentacionComercialController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [PresentacionComercialController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [PresentacionComercialController::class, 'store']);
+    }
+);
+
+// ------------- FORMAS FARMACEUTICAS---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'formas_farmaceuticas'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [FormaFarmaceuticaController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [FormaFarmaceuticaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [FormaFarmaceuticaController::class, 'store']);
+    }
+);
+
+// ------------- UNIDADES DE MEDIDA ---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'unidades_medida'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [UnidadMedidaController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [UnidadMedidaController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [UnidadMedidaController::class, 'store']);
     }
 );
 

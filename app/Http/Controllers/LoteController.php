@@ -180,6 +180,11 @@ class LoteController extends Controller
             'lotes.*.lote' => 'required|string|max:50',
             'lotes.*.vencimiento' => 'required|date',
             'lotes.*.descripcion' => 'nullable|string|max:100',
+            'lotes.*.presentacion_comercial' => 'nullable|integer',
+            'lotes.*.cantidad_presentacion' => 'required|integer',
+            'lotes.*.forma_farmaceutica' => 'nullable|integer',
+            'lotes.*.unidad_medida' => 'required|integer',
+            'lotes.*.concentracion' => 'required|numeric'
         ]);
 
         if ($validator->fails()) {
