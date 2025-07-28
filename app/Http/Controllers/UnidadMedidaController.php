@@ -56,11 +56,11 @@ class UnidadMedidaController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Presentación creada exitosamente.'
+                'message' => 'Unidad de medida creada exitosamente.'
             ], 200);
 
         } catch (\Exception $e) {
-            Log::error('Error al crear la presentación', [
+            Log::error('Error al crear la unidad de medida', [
                 'error' => $e->getMessage(),
                 'code' => $e->getCode(),
                 'trace' => $e->getTraceAsString(),
@@ -105,16 +105,16 @@ class UnidadMedidaController extends Controller
             if ($result) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Presentación actualizada correctamente.',
+                    'message' => 'Unidad de medida actualizada correctamente.',
                 ], 200);
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No se encontró la presentacion o no hubo cambios.',
+                    'message' => 'No se encontró la unidad de medida o no hubo cambios.',
                 ], 404);
             }
         } catch (\Exception $e) {
-            Log::error('Error al editar la presentación', [
+            Log::error('Error al editar la unidad de medida', [
                 'error' => $e->getMessage(),
                 'code' => $e->getCode(),
                 'trace' => $e->getTraceAsString(),

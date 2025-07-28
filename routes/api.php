@@ -4,6 +4,7 @@ use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\FormaFarmaceuticaController;
 use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\PresentacionComercialController;
+use App\Http\Controllers\ProveedoresController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\UnidadMedidaController;
 use Illuminate\Support\Facades\Route;
@@ -116,6 +117,21 @@ Route::group(
         Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [MarcaController::class, 'index']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [MarcaController::class, 'edit']);
         Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [MarcaController::class, 'store']);
+    }
+);
+
+// ------------- PROVEEDORES ---------------
+
+Route::group(
+    [
+        'middleware' => 'api',
+        'prefix' => 'proveedores'
+    ],
+    function () {
+        Route::middleware(['jwt.cookie', 'jwt.auth'])->get('/listar', [ProveedoresController::class, 'index']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar', [ProveedoresController::class, 'edit']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->put('/editar2', [ProveedoresController::class, 'edit2']);
+        Route::middleware(['jwt.cookie', 'jwt.auth', 'jwt.role:1,6'])->post('/crear', [ProveedoresController::class, 'store']);
     }
 );
 
